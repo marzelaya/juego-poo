@@ -13,12 +13,13 @@ Ejecutar desde la raíz del proyecto para que se encuentre la carpeta `recursos/
 ## Estructura
 
 - `juego.ventana`: `Main` y `VentanaJuego` (ventana, teclas y ciclo de juego).
-- `juego.logica`: `Juego`, `ObjetoJuego`, `Jugador`, `Enemigo`, `Bala`, `Obstaculo`, `Item`, `MapaTiles`, `GestorImagenes`, `EnemigoMatematica`, `EnemigoCalculo`, `EnemigoFisica`, `BossPOO`, `ProyectilEnemigo`, `Oleada`, `GestorOleadas`.
+- `juego.logica`: `Juego`, `ObjetoJuego`, `Jugador`, `Enemigo`, `Bala`, `Obstaculo`, `Item`, `MapaTiles`, `GestorImagenes`, `EnemigoMatematica`, `EnemigoCalculo`, `EnemigoFisica`, `BossPOO`, `ProyectilEnemigo`, `Oleada`, `GestorOleadas`, `GestorPuntuaciones`, `Puntuacion`, `Sonido`.
 - `recursos/`: imágenes `.png`. Para cambiar un sprite, reemplazar el archivo con el mismo nombre.
+- `recursos/sonidos/`: efectos `.wav` (disparo, explosion, victoria, gameover). Si falta alguno, el juego sigue sin sonido.
 
 ## Controles
 
-Flechas o WASD para moverse en 8 direcciones, barra espaciadora para disparar.
+Flechas o WASD para moverse en 8 direcciones, barra espaciadora para disparar. En los menús: clic en los botones, Enter para jugar o reiniciar, Escape para volver al inicio.
 
 ## Enemigos y oleadas
 
@@ -30,3 +31,7 @@ Las oleadas aparecen según `distanciaRecorrida`, siempre en el mismo orden: Mat
 - Jefe POO: 40 de vida, se mueve horizontalmente arriba, dispara e invoca enemigos de Matemáticas.
 
 Chocar con un obstáculo es Game Over. Tocar un enemigo o un proyectil quita una vida.
+
+## Puntuaciones
+
+Las 10 mejores puntuaciones se guardan en `puntuaciones.txt` en la raíz del proyecto, una por línea con el formato `Nombre;Puntos`, ordenadas de mayor a menor con ordenamiento burbuja. Al terminar la partida (victoria o Game Over), si el puntaje entra al Top 10 aparece un cuadro de diálogo para escribir el nombre.

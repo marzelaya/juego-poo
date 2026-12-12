@@ -1,14 +1,21 @@
 package juego.logica;
 
+import java.awt.Rectangle;
 import java.util.ArrayList;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.TextAlignment;
 
 public class Juego {
 
     public static final int ANCHO = 480;
     public static final int ALTO = 640;
+    public static final int INICIO = 0;
+    public static final int JUGANDO = 1;
+    public static final int VICTORIA = 2;
+    public static final int GAME_OVER = 3;
 
     private GestorImagenes gestor;
     private MapaTiles mapa;
@@ -24,6 +31,15 @@ public class Juego {
     private boolean jugando;
     private boolean gameOver;
     private boolean victoria;
+    private int estado;
+    private GestorPuntuaciones gestorPuntuaciones;
+    private Sonido sonido;
+    private boolean esperandoNombre;
+    private boolean recordGuardado;
+    private boolean enterAnterior;
+    private Rectangle botonJugar;
+    private Rectangle botonReiniciar;
+    private Rectangle botonMenu;
 
     public Juego() {
         gestor = new GestorImagenes();
@@ -34,7 +50,13 @@ public class Juego {
         obstaculos = new ArrayList<Obstaculo>();
         items = new ArrayList<Item>();
         proyectiles = new ArrayList<ProyectilEnemigo>();
+        gestorPuntuaciones = new GestorPuntuaciones("puntuaciones.txt");
+        sonido = new Sonido();
+        botonJugar = new Rectangle(ANCHO / 2 - 80, 250, 160, 50);
+        botonReiniciar = new Rectangle(ANCHO / 2 - 170, 560, 160, 50);
+        botonMenu = new Rectangle(ANCHO / 2 + 10, 560, 160, 50);
         reiniciarPartida();
+        estado = INICIO;
     }
 
     public void reiniciarPartida() {
@@ -51,6 +73,9 @@ public class Juego {
         jugando = true;
         gameOver = false;
         victoria = false;
+        esperandoNombre = false;
+        recordGuardado = false;
+        estado = JUGANDO;
     }
 
     private void colocarObjetosIniciales() {
@@ -63,6 +88,74 @@ public class Juego {
     }
 
     public void actualizar(boolean[] teclas) {
+        boolean enter = teclas[KeyCode.ENTER.ordinal()];
+        boolean enterNuevo = enter && !enterAnterior;
+        enterAnterior = enter;
+
+        if (estado == INICIO) {
+            if (enterNuevo) {
+                reiniciarPartida();
+            }
+        } else if (estado == JUGANDO) {
+            actualizarPartida(teclas);
+        } else if (!esperandoNombre) {
+            if (enterNuevo || teclas[KeyCode.R.ordinal()]) {
+                reiniciarPartida();
+            } else if (teclas[KeyCode.ESCAPE.ordinal()]) {
+                estado = INICIO;
+            }
+        }
+    }
+
+    public void clic(double mouseX, double mouseY) {
+        int px = (int) mouseX;
+        int py = (int) mouseY;
+        if (estado == INICIO) {
+            if (botonJugar.contains(px, py)) {
+                reiniciarPartida();
+            }
+        } else if (estado == VICTORIA || estado == GAME_OVER) {
+            if (esperandoNombre) {
+                return;
+            }
+            if (botonReiniciar.contains(px, py)) {
+                reiniciarPartida();
+            } else if (botonMenu.contains(px, py)) {
+                estado = INICIO;
+            }
+        }
+    }
+
+    private void terminarPartida() {
+        if (victoria) {
+            estado = VICTORIA;
+            sonido.reproducir("victoria");
+        } else {
+            estado = GAME_OVER;
+            sonido.reproducir("gameover");
+        }
+        jugador.setArriba(false);
+        jugador.setAbajo(false);
+        jugador.setIzquierda(false);
+        jugador.setDerecha(false);
+        jugador.setDisparando(false);
+        esperandoNombre = gestorPuntuaciones.entraEnTop(getPuntos());
+    }
+
+    public boolean necesitaNombre() {
+        return esperandoNombre;
+    }
+
+    public void registrarRecord(String nombre) {
+        if (!esperandoNombre) {
+            return;
+        }
+        gestorPuntuaciones.agregar(nombre, getPuntos());
+        esperandoNombre = false;
+        recordGuardado = true;
+    }
+
+    private void actualizarPartida(boolean[] teclas) {
         if (!jugando) {
             return;
         }
@@ -74,6 +167,7 @@ public class Juego {
         Bala nueva = jugador.disparar();
         if (nueva != null) {
             balas.add(nueva);
+            sonido.reproducir("disparo");
         }
 
         for (int i = 0; i < balas.size(); i++) {
@@ -117,6 +211,7 @@ public class Juego {
         }
         if (gameOver || victoria) {
             jugando = false;
+            terminarPartida();
         }
     }
 
@@ -152,6 +247,7 @@ public class Juego {
                     enemigo.recibirDanio(1);
                     if (!enemigo.estaActivo()) {
                         jugador.sumarPuntos(enemigo.getPuntos());
+                        sonido.reproducir("explosion");
                         if (enemigo instanceof BossPOO) {
                             victoria = true;
                         }
@@ -236,6 +332,121 @@ public class Juego {
     }
 
     public void pintar(GraphicsContext g) {
+        if (estado == INICIO) {
+            pintarInicio(g);
+        } else {
+            pintarPartida(g);
+            pintarHud(g);
+            if (estado == VICTORIA) {
+                pintarFinal(g, "¡Aprobaste POO!", "Venciste al Boss de POO", Color.GOLD);
+            } else if (estado == GAME_OVER) {
+                pintarFinal(g, "GAME OVER", "Reprobaste " + getMateriaActual(), Color.RED);
+            }
+        }
+    }
+
+    private void pintarInicio(GraphicsContext g) {
+        g.setFill(Color.rgb(10, 20, 50));
+        g.fillRect(0, 0, ANCHO, ALTO);
+        g.setTextAlign(TextAlignment.CENTER);
+        g.setFill(Color.GOLD);
+        g.setFont(Font.font("Arial", 30));
+        g.fillText("Sobreviviendo a", ANCHO / 2, 110);
+        g.fillText("Sistemas UNAH", ANCHO / 2, 150);
+        g.setFill(Color.WHITE);
+        g.setFont(Font.font("Arial", 14));
+        g.fillText("Flechas o WASD para moverte, Espacio para disparar", ANCHO / 2, 200);
+        pintarBoton(g, botonJugar, "JUGAR");
+        g.setFont(Font.font("Arial", 12));
+        g.setFill(Color.LIGHTGRAY);
+        g.fillText("(o presiona Enter)", ANCHO / 2, 320);
+        pintarTop(g, 360);
+        g.setTextAlign(TextAlignment.LEFT);
+    }
+
+    private void pintarHud(GraphicsContext g) {
+        g.setFill(Color.rgb(0, 0, 0, 0.6));
+        g.fillRect(0, 0, ANCHO, 30);
+        g.setFont(Font.font("Arial", 16));
+        g.setTextAlign(TextAlignment.LEFT);
+        g.setFill(Color.WHITE);
+        g.fillText("Puntos: " + getPuntos(), 10, 21);
+        g.setTextAlign(TextAlignment.CENTER);
+        g.setFill(Color.LIGHTGREEN);
+        g.fillText(getMateriaActual(), ANCHO / 2, 21);
+        g.setTextAlign(TextAlignment.RIGHT);
+        g.setFill(Color.PINK);
+        g.fillText("Vidas: " + jugador.getVidas(), ANCHO - 10, 21);
+        g.setTextAlign(TextAlignment.LEFT);
+    }
+
+    private void pintarFinal(GraphicsContext g, String titulo, String subtitulo, Color color) {
+        g.setFill(Color.rgb(0, 0, 0, 0.85));
+        g.fillRect(0, 30, ANCHO, ALTO - 30);
+        g.setTextAlign(TextAlignment.CENTER);
+        g.setFill(color);
+        g.setFont(Font.font("Arial", 36));
+        g.fillText(titulo, ANCHO / 2, 100);
+        g.setFill(Color.WHITE);
+        g.setFont(Font.font("Arial", 16));
+        g.fillText(subtitulo, ANCHO / 2, 130);
+        g.fillText("Puntuacion final: " + getPuntos(), ANCHO / 2, 160);
+        if (recordGuardado) {
+            g.setFill(Color.GOLD);
+            g.fillText("¡Nuevo record guardado!", ANCHO / 2, 185);
+        }
+        pintarTop(g, 215);
+        if (!esperandoNombre) {
+            pintarBoton(g, botonReiniciar, "REINICIAR");
+            pintarBoton(g, botonMenu, "MENU");
+        }
+        g.setTextAlign(TextAlignment.LEFT);
+    }
+
+    private void pintarTop(GraphicsContext g, int inicioY) {
+        ArrayList<Puntuacion> lista = gestorPuntuaciones.getLista();
+        g.setTextAlign(TextAlignment.CENTER);
+        g.setFill(Color.GOLD);
+        g.setFont(Font.font("Arial", 20));
+        g.fillText("TOP 10", ANCHO / 2, inicioY);
+        g.setFont(Font.font("Monospaced", 15));
+        if (lista.size() == 0) {
+            g.setFill(Color.LIGHTGRAY);
+            g.fillText("Aun no hay puntuaciones", ANCHO / 2, inicioY + 30);
+            return;
+        }
+        for (int i = 0; i < lista.size(); i++) {
+            Puntuacion p = lista.get(i);
+            String posicion = (i + 1) + ".";
+            while (posicion.length() < 4) {
+                posicion = posicion + " ";
+            }
+            String nombre = p.getNombre();
+            while (nombre.length() < 16) {
+                nombre = nombre + " ";
+            }
+            String puntos = "" + p.getPuntos();
+            while (puntos.length() < 7) {
+                puntos = " " + puntos;
+            }
+            g.setFill(Color.WHITE);
+            g.fillText(posicion + nombre + puntos, ANCHO / 2, inicioY + 28 + i * 22);
+        }
+    }
+
+    private void pintarBoton(GraphicsContext g, Rectangle boton, String texto) {
+        g.setFill(Color.rgb(40, 90, 200));
+        g.fillRoundRect(boton.x, boton.y, boton.width, boton.height, 15, 15);
+        g.setStroke(Color.WHITE);
+        g.setLineWidth(2);
+        g.strokeRoundRect(boton.x, boton.y, boton.width, boton.height, 15, 15);
+        g.setFill(Color.WHITE);
+        g.setFont(Font.font("Arial", 20));
+        g.setTextAlign(TextAlignment.CENTER);
+        g.fillText(texto, boton.x + boton.width / 2, boton.y + boton.height / 2 + 7);
+    }
+
+    private void pintarPartida(GraphicsContext g) {
         g.setFill(Color.BLACK);
         g.fillRect(0, 0, ANCHO, ALTO);
         mapa.dibujar(g, gestor, camaraY, ALTO);
@@ -279,6 +490,14 @@ public class Juego {
 
     public boolean estaJugando() {
         return jugando;
+    }
+
+    public int getEstado() {
+        return estado;
+    }
+
+    public GestorPuntuaciones getGestorPuntuaciones() {
+        return gestorPuntuaciones;
     }
 
     public boolean isGameOver() {
