@@ -1,14 +1,11 @@
-package juego;
+package juego.logica;
 
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Graphics;
-import java.awt.event.KeyEvent;
-import java.awt.event.KeyListener;
 import java.util.ArrayList;
-import javax.swing.JPanel;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.input.KeyCode;
+import javafx.scene.paint.Color;
 
-public class PanelJuego extends JPanel implements Runnable, KeyListener {
+public class Juego {
 
     public static final int ANCHO = 480;
     public static final int ALTO = 640;
@@ -23,13 +20,8 @@ public class PanelJuego extends JPanel implements Runnable, KeyListener {
     private int camaraY;
     private int distanciaRecorrida;
     private boolean jugando;
-    private Thread hilo;
 
-    public PanelJuego() {
-        setPreferredSize(new Dimension(ANCHO, ALTO));
-        setBackground(Color.BLACK);
-        setFocusable(true);
-        addKeyListener(this);
+    public Juego() {
         gestor = new GestorImagenes();
         gestor.cargarImagenes();
         mapa = new MapaTiles();
@@ -61,25 +53,11 @@ public class PanelJuego extends JPanel implements Runnable, KeyListener {
         items.add(new Item(100, base - 1100, "puntos", 100));
     }
 
-    public void iniciar() {
-        hilo = new Thread(this);
-        hilo.start();
-    }
-
-    @Override
-    public void run() {
-        while (jugando) {
-            actualizar();
-            repaint();
-            try {
-                Thread.sleep(16);
-            } catch (InterruptedException e) {
-                jugando = false;
-            }
+    public void actualizar(boolean[] teclas) {
+        if (!jugando) {
+            return;
         }
-    }
-
-    private void actualizar() {
+        leerTeclas(teclas);
         jugador.actualizar();
         jugador.mover(mapa, camaraY, camaraY + ALTO);
         actualizarCamara();
@@ -107,6 +85,14 @@ public class PanelJuego extends JPanel implements Runnable, KeyListener {
         if (jugador.getVidas() <= 0) {
             jugando = false;
         }
+    }
+
+    private void leerTeclas(boolean[] teclas) {
+        jugador.setArriba(teclas[KeyCode.UP.ordinal()] || teclas[KeyCode.W.ordinal()]);
+        jugador.setAbajo(teclas[KeyCode.DOWN.ordinal()] || teclas[KeyCode.S.ordinal()]);
+        jugador.setIzquierda(teclas[KeyCode.LEFT.ordinal()] || teclas[KeyCode.A.ordinal()]);
+        jugador.setDerecha(teclas[KeyCode.RIGHT.ordinal()] || teclas[KeyCode.D.ordinal()]);
+        jugador.setDisparando(teclas[KeyCode.SPACE.ordinal()]);
     }
 
     private void actualizarCamara() {
@@ -177,9 +163,9 @@ public class PanelJuego extends JPanel implements Runnable, KeyListener {
         }
     }
 
-    @Override
-    protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
+    public void pintar(GraphicsContext g) {
+        g.setFill(Color.BLACK);
+        g.fillRect(0, 0, ANCHO, ALTO);
         mapa.dibujar(g, gestor, camaraY, ALTO);
         for (int i = 0; i < obstaculos.size(); i++) {
             obstaculos.get(i).dibujar(g, gestor, camaraY);
@@ -196,40 +182,16 @@ public class PanelJuego extends JPanel implements Runnable, KeyListener {
         jugador.dibujar(g, gestor, camaraY);
     }
 
-    @Override
-    public void keyPressed(KeyEvent e) {
-        cambiarTecla(e.getKeyCode(), true);
-    }
-
-    @Override
-    public void keyReleased(KeyEvent e) {
-        cambiarTecla(e.getKeyCode(), false);
-    }
-
-    @Override
-    public void keyTyped(KeyEvent e) {
-    }
-
-    private void cambiarTecla(int codigo, boolean presionada) {
-        if (codigo == KeyEvent.VK_UP || codigo == KeyEvent.VK_W) {
-            jugador.setArriba(presionada);
-        } else if (codigo == KeyEvent.VK_DOWN || codigo == KeyEvent.VK_S) {
-            jugador.setAbajo(presionada);
-        } else if (codigo == KeyEvent.VK_LEFT || codigo == KeyEvent.VK_A) {
-            jugador.setIzquierda(presionada);
-        } else if (codigo == KeyEvent.VK_RIGHT || codigo == KeyEvent.VK_D) {
-            jugador.setDerecha(presionada);
-        } else if (codigo == KeyEvent.VK_SPACE) {
-            jugador.setDisparando(presionada);
-        }
-    }
-
     public Jugador getJugador() {
         return jugador;
     }
 
     public MapaTiles getMapa() {
         return mapa;
+    }
+
+    public GestorImagenes getGestor() {
+        return gestor;
     }
 
     public int getCamaraY() {

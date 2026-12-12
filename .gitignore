@@ -1,4 +1,6 @@
+target/
 bin/
 out/
 build/
 *.class
+puntuaciones.txt

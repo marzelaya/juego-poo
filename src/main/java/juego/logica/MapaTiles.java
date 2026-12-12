@@ -1,9 +1,9 @@
-package juego;
+package juego.logica;
 
-import java.awt.Color;
-import java.awt.Graphics;
-import java.awt.Image;
 import java.awt.Rectangle;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
 
 public class MapaTiles {
 
@@ -71,7 +71,7 @@ public class MapaTiles {
         mapa = datos;
     }
 
-    public void dibujar(Graphics g, GestorImagenes gestor, int camaraY, int altoPantalla) {
+    public void dibujar(GraphicsContext g, GestorImagenes gestor, int camaraY, int altoPantalla) {
         int filaInicio = camaraY / tamanoTile;
         int filaFin = (camaraY + altoPantalla) / tamanoTile;
         if (filaInicio < 0) {
@@ -87,9 +87,9 @@ public class MapaTiles {
                 int xPantalla = columna * tamanoTile;
                 int yPantalla = fila * tamanoTile - camaraY;
                 if (imagen != null) {
-                    g.drawImage(imagen, xPantalla, yPantalla, tamanoTile, tamanoTile, null);
+                    g.drawImage(imagen, xPantalla, yPantalla, tamanoTile, tamanoTile);
                 } else {
-                    g.setColor(Color.GRAY);
+                    g.setFill(Color.GRAY);
                     g.fillRect(xPantalla, yPantalla, tamanoTile, tamanoTile);
                 }
             }

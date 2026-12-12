@@ -1,9 +1,9 @@
-package juego;
+package juego.logica;
 
-import java.awt.Color;
-import java.awt.Graphics;
-import java.awt.Image;
 import java.awt.Rectangle;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
 
 public abstract class ObjetoJuego {
 
@@ -33,18 +33,18 @@ public abstract class ObjetoJuego {
 
     public abstract void actualizar();
 
-    public void dibujar(Graphics g, GestorImagenes gestor, int camaraY) {
+    public void dibujar(GraphicsContext g, GestorImagenes gestor, int camaraY) {
         Image imagen = gestor.getImagen(imagenKey);
         int yPantalla = y - camaraY;
         if (imagen != null) {
-            g.drawImage(imagen, x, yPantalla, ancho, alto, null);
+            g.drawImage(imagen, x, yPantalla, ancho, alto);
         } else {
-            g.setColor(Color.MAGENTA);
+            g.setFill(Color.MAGENTA);
             g.fillRect(x, yPantalla, ancho, alto);
         }
     }
 
-    public void dibujar(Graphics g, GestorImagenes gestor) {
+    public void dibujar(GraphicsContext g, GestorImagenes gestor) {
         dibujar(g, gestor, 0);
     }
 

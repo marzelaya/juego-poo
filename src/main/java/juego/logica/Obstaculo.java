@@ -1,4 +1,4 @@
-package juego;
+package juego.logica;
 
 public class Obstaculo extends ObjetoJuego {
 
