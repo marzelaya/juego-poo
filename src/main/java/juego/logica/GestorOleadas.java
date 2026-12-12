@@ -40,6 +40,24 @@ public class GestorOleadas {
         oleadas.add(new Oleada(1150, "Repaso general",
                 new String[] {"matematica", "calculo", "fisica", "calculo", "matematica"},
                 new int[] {40, 130, 224, 320, 410}));
+        oleadas.add(new Oleada(1300, "Algebra Lineal",
+                new String[] {"matematica", "calculo", "matematica", "calculo"},
+                new int[] {60, 170, 290, 390}));
+        oleadas.add(new Oleada(1480, "Algebra Lineal",
+                new String[] {"calculo", "calculo", "matematica", "matematica", "calculo"},
+                new int[] {40, 130, 224, 320, 410}));
+        oleadas.add(new Oleada(1660, "Ecuaciones Diferenciales",
+                new String[] {"calculo", "fisica", "calculo"},
+                new int[] {80, 224, 370}));
+        oleadas.add(new Oleada(1840, "Ecuaciones Diferenciales",
+                new String[] {"fisica", "calculo", "fisica", "calculo"},
+                new int[] {60, 170, 290, 390}));
+        oleadas.add(new Oleada(2020, "Fisica III",
+                new String[] {"fisica", "fisica", "fisica", "fisica"},
+                new int[] {60, 170, 290, 390}));
+        oleadas.add(new Oleada(2200, "Repaso final",
+                new String[] {"matematica", "calculo", "fisica", "fisica", "calculo", "matematica"},
+                new int[] {30, 110, 190, 270, 350, 420}));
         oleadas.add(new Oleada(distanciaFinal, "Programacion Orientada a Objetos",
                 new String[] {"boss"},
                 new int[] {192}));

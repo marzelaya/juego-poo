@@ -23,21 +23,21 @@ Flechas o WASD para moverse en 8 direcciones, barra espaciadora para disparar. T
 
 ## Enemigos y oleadas
 
-Las oleadas aparecen según `distanciaRecorrida`, siempre en el mismo orden: Matemáticas y Geometría, Cálculo I y II, Física I y II, un repaso general y al final el jefe de Programación Orientada a Objetos.
+Las oleadas aparecen según `distanciaRecorrida`, siempre en el mismo orden: Matemáticas y Geometría, Cálculo I y II, Física I y II, Repaso general, Álgebra Lineal, Ecuaciones Diferenciales, Física III, Repaso final y al final el jefe de Programación Orientada a Objetos.
 
 - Matemáticas: 1 disparo, persigue al jugador.
 - Cálculo: 2 disparos, más rápido y en zigzag.
 - Física: 3 disparos, dispara proyectiles y embiste cuando está cerca.
-- Jefe POO: 25 de vida, se mueve horizontalmente arriba, dispara e invoca enemigos de Matemáticas.
+- Jefe POO: 35 de vida, se mueve horizontalmente arriba, dispara e invoca enemigos de Matemáticas.
 
-Cada 250 píxeles de distancia recorrida aparece un obstáculo nuevo en una posición aleatoria arriba de la pantalla, sin caer sobre muros ni tapar todo el paso. Se guarda en el `ArrayList` de obstáculos y se elimina cuando sale por abajo de la pantalla. Chocar con un obstáculo es Game Over. Tocar un enemigo o un proyectil (los ceros) quita una vida. El jugador empieza con 5 vidas. Los enemigos y los ceros no atraviesan las paredes; si un enemigo queda trabado, rodea la pared.
+Cada 250 píxeles de distancia recorrida aparece un obstáculo nuevo en una posición aleatoria arriba de la pantalla, sin caer sobre muros ni tapar todo el paso. Se guarda en el `ArrayList` de obstáculos y se elimina cuando sale por abajo de la pantalla. Chocar con un obstáculo es Game Over. Tocar un enemigo o un proyectil (los ceros) quita una vida. El jugador empieza con 4 vidas. Los enemigos y los ceros no atraviesan las paredes. Para perseguir al jugador, cada enemigo sigue el camino más corto por el tile map: `MapaTiles.calcularDistancias` hace un recorrido en anchura (BFS) desde la casilla del jugador y el enemigo avanza a la casilla vecina con menor distancia. Si un enemigo te toca mientras eres invulnerable, rebota hacia atrás y queda aturdido un momento. Los lápices salen desde el jugador, así que también le pegan a un enemigo que esté encima.
 
 ## Ítems y habilidades
 
 Están colocados en posiciones fijas del mapa:
 
 - Café: recupera 1 vida.
-- Tutoría (escudo azul): 5 segundos sin recibir daño; los libros que toques se destruyen.
+- Tutoría (escudo azul): aguanta el siguiente golpe; si te lo da un libro, el libro se destruye.
 - Calculadora: dispara 3 lápices hacia arriba durante 10 segundos.
 - Guía A+: puntos extra.
 

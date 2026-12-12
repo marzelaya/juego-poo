@@ -133,7 +133,7 @@ public class Pantallas {
         g.setFont(Font.font("Arial", FontWeight.BOLD, 16));
         g.fillText("LO BUENO (tocalo)", 20, 110);
         pintarFila(g, "item_cafe", 118, "Cafe: recupera 1 vida");
-        pintarFila(g, "item_escudo", 150, "Tutoria: escudo por 5 segundos");
+        pintarFila(g, "item_escudo", 150, "Tutoria: escudo que aguanta 1 golpe");
         pintarFila(g, "item_triple", 182, "Calculadora: 3 lapices a la vez por 10 s");
         pintarFila(g, "item_puntos", 214, "Guia de estudio A+: +50 puntos extra");
 
@@ -146,12 +146,12 @@ public class Pantallas {
         pintarFila(g, "proyectil", 370, "Ceros: proyectiles que te quitan 1 vida");
         pintarFila(g, "obstaculo", 402, "Computadora: tocarla es GAME OVER (rompela)");
         pintarFila(g, "tile1", 434, "Pared: nadie la atraviesa, ni los ceros");
-        pintarFila(g, "boss_poo", 466, "Catedratico de POO: 25 lapices, 2000 puntos");
+        pintarFila(g, "boss_poo", 466, "Catedratico de POO: 35 lapices, 2000 puntos");
 
         g.setFill(Color.LIGHTBLUE);
         g.setFont(Font.font("Arial", 13));
-        g.fillText("Empiezas con 5 vidas. Tocar un libro o un cero quita 1.", 20, 520);
-        g.fillText("Tras un golpe parpadeas 2 segundos y no recibes dano.", 20, 538);
+        g.fillText("Empiezas con 4 vidas. Tocar un libro o un cero quita 1.", 20, 520);
+        g.fillText("Tras un golpe parpadeas un momento y los libros rebotan.", 20, 538);
         g.setFill(Color.GOLD);
         g.fillText("Tecla G: modo dios para pruebas (no cuenta para el Top 10).", 20, 560);
     }
@@ -212,7 +212,7 @@ public class Pantallas {
         }
         Jugador jugador = juego.getJugador();
         if (jugador.tieneEscudo()) {
-            pintarPoder(g, "item_escudo", iconoX, jugador.getTiempoEscudo());
+            pintarPoder(g, "item_escudo", iconoX, -1);
             iconoX = iconoX + 60;
         }
         if (jugador.tieneTriple()) {
@@ -241,7 +241,11 @@ public class Pantallas {
         g.setTextAlign(TextAlignment.LEFT);
         g.setFill(Color.WHITE);
         g.setFont(Font.font("Arial", FontWeight.BOLD, 13));
-        g.fillText((tiempo / 60 + 1) + "s", x + 27, 55);
+        if (tiempo >= 0) {
+            g.fillText((tiempo / 60 + 1) + "s", x + 27, 55);
+        } else {
+            g.fillText("1 golpe", x + 25, 55);
+        }
     }
 
     public void pintarFinal(GraphicsContext g, String titulo, String subtitulo, Color color) {

@@ -7,12 +7,9 @@ public class Enemigo extends ObjetoJuego {
     protected int puntos;
     protected int objetivoX;
     protected int objetivoY;
-    protected int tiempoRodeo;
-    protected int destinoRodeoX;
-    protected int destinoRodeoY;
-    protected int direccionVertical;
-    protected int direccionHorizontal;
-    protected int pasosDeSalida;
+    protected int tiempoAturdido;
+    protected int jugadorX;
+    protected int jugadorY;
 
     public Enemigo(int x, int y, int ancho, int alto, String imagenKey, int vida, int velocidad, int puntos) {
         super(x, y, ancho, alto, imagenKey);
@@ -21,7 +18,8 @@ public class Enemigo extends ObjetoJuego {
         this.puntos = puntos;
         this.objetivoX = x;
         this.objetivoY = y;
-        this.tiempoRodeo = 0;
+        this.jugadorX = x;
+        this.jugadorY = y;
     }
 
     public Enemigo(int x, int y) {
@@ -43,181 +41,124 @@ public class Enemigo extends ObjetoJuego {
     }
 
     public void actualizar(Jugador jugador) {
-        objetivoX = jugador.getCentroX();
-        objetivoY = jugador.getCentroY();
+        jugadorX = jugador.getCentroX();
+        jugadorY = jugador.getCentroY();
+        objetivoX = jugadorX;
+        objetivoY = jugadorY;
         actualizar();
     }
 
-    public void actualizar(Jugador jugador, MapaTiles mapa) {
+    public void actualizar(Jugador jugador, MapaTiles mapa, int[][] distancias) {
+        if (tiempoAturdido > 0) {
+            tiempoAturdido = tiempoAturdido - 1;
+            return;
+        }
+        jugadorX = jugador.getCentroX();
+        jugadorY = jugador.getCentroY();
+        elegirObjetivo(mapa, distancias);
         int anteriorX = x;
         int anteriorY = y;
         boolean estabaEnMuro = mapa.hayMuro(getBounds());
-        if (tiempoRodeo > 0 && !estabaEnMuro) {
-            rodear(mapa);
-            return;
-        }
-        actualizar(jugador);
+        actualizar();
         if (estabaEnMuro || !mapa.hayMuro(getBounds())) {
             return;
         }
         int nuevoX = x;
         int nuevoY = y;
         y = anteriorY;
-        boolean puedeHorizontal = x != anteriorX && !mapa.hayMuro(getBounds());
-        x = anteriorX;
-        y = nuevoY;
-        boolean puedeVertical = y != anteriorY && !mapa.hayMuro(getBounds());
-        if (puedeVertical) {
+        if (x != anteriorX && !mapa.hayMuro(getBounds())) {
             return;
         }
-        if (puedeHorizontal && nuevoY == anteriorY) {
-            x = nuevoX;
-            y = anteriorY;
+        x = anteriorX;
+        y = nuevoY;
+        if (y != anteriorY && !mapa.hayMuro(getBounds())) {
             return;
         }
         x = anteriorX;
         y = anteriorY;
-        if (nuevoY != anteriorY) {
-            buscarHuecoEnFila(mapa, nuevoY < anteriorY);
-        } else {
-            buscarHuecoEnColumna(mapa, nuevoX < anteriorX);
-        }
     }
 
-    private void buscarHuecoEnFila(MapaTiles mapa, boolean haciaArriba) {
+    private void elegirObjetivo(MapaTiles mapa, int[][] distancias) {
+        objetivoX = jugadorX;
+        objetivoY = jugadorY;
         int tamano = mapa.getTamanoTile();
-        int filaBloqueo;
-        if (haciaArriba) {
-            filaBloqueo = (y - 1) / tamano;
-            direccionVertical = -1;
+        if (getCentroY() < 0 || getCentroX() < 0) {
+            return;
+        }
+        int fila = getCentroY() / tamano;
+        int columna = getCentroX() / tamano;
+        if (fila >= mapa.getFilas() || columna >= mapa.getColumnas()) {
+            return;
+        }
+        if (mapa.hayMuro(getBounds()) || distancias[fila][columna] <= 1) {
+            return;
+        }
+        int[] cambioFila = {-1, 1, 0, 0};
+        int[] cambioColumna = {0, 0, -1, 1};
+        int mejor = distancias[fila][columna];
+        for (int i = 0; i < 4; i++) {
+            int otraFila = fila + cambioFila[i];
+            int otraColumna = columna + cambioColumna[i];
+            if (otraFila >= 0 && otraFila < mapa.getFilas() && otraColumna >= 0 && otraColumna < mapa.getColumnas()) {
+                int distancia = distancias[otraFila][otraColumna];
+                if (distancia >= 0 && distancia < mejor) {
+                    mejor = distancia;
+                    objetivoX = otraColumna * tamano + tamano / 2;
+                    objetivoY = otraFila * tamano + tamano / 2;
+                }
+            }
+        }
+    }
+
+    public void empujar(Jugador jugador, MapaTiles mapa) {
+        int direccionX = 0;
+        int direccionY = 0;
+        if (getCentroX() < jugador.getCentroX()) {
+            direccionX = -1;
+        } else if (getCentroX() > jugador.getCentroX()) {
+            direccionX = 1;
+        }
+        if (getCentroY() < jugador.getCentroY()) {
+            direccionY = -1;
         } else {
-            filaBloqueo = (y + alto) / tamano;
-            direccionVertical = 1;
+            direccionY = 1;
         }
-        int filaActual = getCentroY() / tamano;
-        int columnaActual = getCentroX() / tamano;
-        int centroFila = filaActual * tamano + (tamano - alto) / 2;
-        boolean izquierdaAbierta = true;
-        boolean derechaAbierta = true;
-        for (int distancia = 1; distancia < mapa.getColumnas(); distancia++) {
-            int izquierda = columnaActual - distancia;
-            int derecha = columnaActual + distancia;
-            if (izquierdaAbierta && mapa.getTile(filaActual, izquierda) == MapaTiles.MURO) {
-                izquierdaAbierta = false;
+        for (int i = 0; i < 12; i++) {
+            int anteriorX = x;
+            x = x + direccionX * 4;
+            if (mapa.hayMuro(getBounds())) {
+                x = anteriorX;
             }
-            if (derechaAbierta && mapa.getTile(filaActual, derecha) == MapaTiles.MURO) {
-                derechaAbierta = false;
-            }
-            if (izquierdaAbierta && columnaLibre(mapa, izquierda, filaActual, filaBloqueo)) {
-                iniciarRodeo(izquierda * tamano + (tamano - ancho) / 2, centroFila, tamano);
-                return;
-            }
-            if (derechaAbierta && columnaLibre(mapa, derecha, filaActual, filaBloqueo)) {
-                iniciarRodeo(derecha * tamano + (tamano - ancho) / 2, centroFila, tamano);
-                return;
+            int anteriorY = y;
+            y = y + direccionY * 4;
+            if (mapa.hayMuro(getBounds())) {
+                y = anteriorY;
             }
         }
+        tiempoAturdido = 30;
     }
 
-    private void buscarHuecoEnColumna(MapaTiles mapa, boolean haciaIzquierda) {
-        int tamano = mapa.getTamanoTile();
-        int columnaBloqueo;
-        if (haciaIzquierda) {
-            columnaBloqueo = (x - 1) / tamano;
-            direccionHorizontal = -1;
-        } else {
-            columnaBloqueo = (x + ancho) / tamano;
-            direccionHorizontal = 1;
-        }
-        int filaActual = getCentroY() / tamano;
-        int columnaActual = getCentroX() / tamano;
-        int centroColumna = columnaActual * tamano + (tamano - ancho) / 2;
-        boolean arribaAbierta = true;
-        boolean abajoAbierta = true;
-        for (int distancia = 1; distancia < mapa.getFilas(); distancia++) {
-            int arriba = filaActual - distancia;
-            int abajo = filaActual + distancia;
-            if (arribaAbierta && mapa.getTile(arriba, columnaActual) == MapaTiles.MURO) {
-                arribaAbierta = false;
-            }
-            if (abajoAbierta && mapa.getTile(abajo, columnaActual) == MapaTiles.MURO) {
-                abajoAbierta = false;
-            }
-            if (arribaAbierta && filaLibre(mapa, arriba, columnaActual, columnaBloqueo)) {
-                iniciarRodeo(centroColumna, arriba * tamano + (tamano - alto) / 2, tamano);
-                direccionVertical = 0;
-                return;
-            }
-            if (abajoAbierta && filaLibre(mapa, abajo, columnaActual, columnaBloqueo)) {
-                iniciarRodeo(centroColumna, abajo * tamano + (tamano - alto) / 2, tamano);
-                direccionVertical = 0;
-                return;
-            }
-        }
-    }
-
-    private boolean columnaLibre(MapaTiles mapa, int columna, int filaActual, int filaBloqueo) {
-        if (columna < 0 || columna >= mapa.getColumnas()) {
-            return false;
-        }
-        return mapa.getTile(filaActual, columna) != MapaTiles.MURO && mapa.getTile(filaBloqueo, columna) != MapaTiles.MURO;
-    }
-
-    private boolean filaLibre(MapaTiles mapa, int fila, int columnaActual, int columnaBloqueo) {
-        if (fila < 0 || fila >= mapa.getFilas()) {
-            return false;
-        }
-        return mapa.getTile(fila, columnaActual) != MapaTiles.MURO && mapa.getTile(fila, columnaBloqueo) != MapaTiles.MURO;
-    }
-
-    private void iniciarRodeo(int destinoX, int destinoY, int tamano) {
-        destinoRodeoX = destinoX;
-        destinoRodeoY = destinoY;
-        pasosDeSalida = tamano + alto;
-        tiempoRodeo = 180;
-    }
-
-    private void rodear(MapaTiles mapa) {
-        tiempoRodeo = tiempoRodeo - 1;
-        int paso = velocidad;
-        if (paso < 2) {
-            paso = 2;
-        }
+    public void separarDe(Enemigo otro, MapaTiles mapa) {
         int anteriorX = x;
         int anteriorY = y;
-        if (x != destinoRodeoX || y != destinoRodeoY) {
-            x = acercar(x, destinoRodeoX, paso);
-            y = acercar(y, destinoRodeoY, paso);
-        } else if (direccionVertical != 0) {
-            y = y + paso * direccionVertical;
-            pasosDeSalida = pasosDeSalida - paso;
+        if (getCentroX() < otro.getCentroX()) {
+            x = x - 2;
         } else {
-            x = x + paso * direccionHorizontal;
-            pasosDeSalida = pasosDeSalida - paso;
+            x = x + 2;
+        }
+        if (getCentroY() < otro.getCentroY()) {
+            y = y - 2;
+        } else {
+            y = y + 2;
         }
         if (mapa.hayMuro(getBounds())) {
             x = anteriorX;
             y = anteriorY;
-            tiempoRodeo = 0;
-        }
-        if (pasosDeSalida <= 0) {
-            tiempoRodeo = 0;
         }
     }
 
-    private int acercar(int valor, int destino, int paso) {
-        if (valor < destino) {
-            valor = valor + paso;
-            if (valor > destino) {
-                valor = destino;
-            }
-        } else if (valor > destino) {
-            valor = valor - paso;
-            if (valor < destino) {
-                valor = destino;
-            }
-        }
-        return valor;
+    public boolean estaAturdido() {
+        return tiempoAturdido > 0;
     }
 
     public void recibirDanio(int danio) {

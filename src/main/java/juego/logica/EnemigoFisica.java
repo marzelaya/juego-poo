@@ -18,12 +18,12 @@ public class EnemigoFisica extends Enemigo {
 
     @Override
     public void actualizar() {
-        int distanciaX = objetivoX - getCentroX();
-        int distanciaY = objetivoY - getCentroY();
+        int distanciaX = jugadorX - getCentroX();
+        int distanciaY = jugadorY - getCentroY();
         int distancia = (int) Math.sqrt(distanciaX * distanciaX + distanciaY * distanciaY);
         if (distancia < DISTANCIA_EMBESTIDA) {
             embistiendo = true;
-            velocidad = 4;
+            velocidad = 5;
         } else {
             embistiendo = false;
             velocidad = 2;
@@ -46,8 +46,8 @@ public class EnemigoFisica extends Enemigo {
     @Override
     public ProyectilEnemigo disparar() {
         if (esperaDisparo == 0 && !embistiendo) {
-            esperaDisparo = 150;
-            return new ProyectilEnemigo(getCentroX() - 11, getCentroY() - 11, objetivoX, objetivoY, 3);
+            esperaDisparo = 120;
+            return new ProyectilEnemigo(getCentroX() - 11, getCentroY() - 11, jugadorX, jugadorY, 4);
         }
         return null;
     }

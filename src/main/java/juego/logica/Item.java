@@ -28,7 +28,7 @@ public class Item extends ObjetoJuego {
         if (tipo.equals("cafe")) {
             jugador.sumarVidas(valor);
         } else if (tipo.equals("escudo")) {
-            jugador.activarEscudo(300);
+            jugador.activarEscudo();
         } else if (tipo.equals("triple")) {
             jugador.activarTriple(600);
         } else {

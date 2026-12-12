@@ -98,13 +98,17 @@ public class Juego {
         items.add(new Item(150, base - 300, "cafe"));
         items.add(new Item(330, base - 650, "puntos"));
         items.add(new Item(100, base - 1100, "puntos", 100));
-        colocarItemEnTile(36, 5, "triple");
+        colocarItemEnTile(60, 5, "triple");
+        colocarItemEnTile(56, 4, "cafe");
+        colocarItemEnTile(53, 8, "escudo");
+        colocarItemEnTile(48, 3, "cafe");
+        colocarItemEnTile(45, 6, "triple");
+        colocarItemEnTile(40, 8, "cafe");
+        colocarItemEnTile(37, 4, "escudo");
         colocarItemEnTile(32, 4, "cafe");
-        colocarItemEnTile(29, 8, "escudo");
-        colocarItemEnTile(24, 3, "cafe");
-        colocarItemEnTile(21, 6, "triple");
-        colocarItemEnTile(16, 8, "cafe");
-        colocarItemEnTile(13, 4, "escudo");
+        colocarItemEnTile(25, 4, "escudo");
+        colocarItemEnTile(21, 2, "triple");
+        colocarItemEnTile(17, 5, "cafe");
         colocarItemEnTile(9, 5, "cafe");
         colocarItemEnTile(7, 6, "triple");
         colocarItemEnTile(3, 2, "cafe");
@@ -297,10 +301,12 @@ public class Juego {
 
         gestorOleadas.revisar(distanciaRecorrida, camaraY, mapa.getAnchoPixeles(), enemigos);
 
+        int tamano = mapa.getTamanoTile();
+        int[][] distancias = mapa.calcularDistancias(jugador.getCentroY() / tamano, jugador.getCentroX() / tamano);
         int cantidadEnemigos = enemigos.size();
         for (int i = 0; i < cantidadEnemigos; i++) {
             Enemigo enemigo = enemigos.get(i);
-            enemigo.actualizar(jugador, mapa);
+            enemigo.actualizar(jugador, mapa, distancias);
             ProyectilEnemigo proyectil = enemigo.disparar();
             if (proyectil != null) {
                 proyectiles.add(proyectil);
@@ -310,6 +316,7 @@ public class Juego {
                 enemigos.add(invocado);
             }
         }
+        separarEnemigos();
 
         for (int i = 0; i < proyectiles.size(); i++) {
             ProyectilEnemigo proyectil = proyectiles.get(i);
@@ -351,6 +358,22 @@ public class Juego {
             if (nuevaCamara < camaraY) {
                 distanciaRecorrida = distanciaRecorrida + (camaraY - nuevaCamara);
                 camaraY = nuevaCamara;
+            }
+        }
+    }
+
+    private void separarEnemigos() {
+        for (int i = 0; i < enemigos.size(); i++) {
+            Enemigo primero = enemigos.get(i);
+            if (primero instanceof BossPOO) {
+                continue;
+            }
+            for (int j = i + 1; j < enemigos.size(); j++) {
+                Enemigo segundo = enemigos.get(j);
+                if (!(segundo instanceof BossPOO) && primero.colisionaCon(segundo)) {
+                    primero.separarDe(segundo, mapa);
+                    segundo.separarDe(primero, mapa);
+                }
             }
         }
     }
@@ -438,12 +461,18 @@ public class Juego {
         for (int i = 0; i < enemigos.size(); i++) {
             Enemigo enemigo = enemigos.get(i);
             if (enemigo.estaActivo() && jugador.colisionaCon(enemigo)) {
-                if (jugador.tieneEscudo() && !(enemigo instanceof BossPOO)) {
+                boolean esJefe = enemigo instanceof BossPOO;
+                boolean teniaEscudo = jugador.tieneEscudo();
+                boolean golpeado = jugador.recibirGolpe();
+                boolean rompioEscudo = teniaEscudo && !jugador.tieneEscudo();
+                if (rompioEscudo && !esJefe) {
                     enemigo.desactivar();
                     jugador.sumarPuntos(enemigo.getPuntos());
                     sonido.reproducir("explosion");
-                } else if (jugador.recibirGolpe() && !(enemigo instanceof BossPOO)) {
+                } else if (golpeado && !esJefe) {
                     enemigo.desactivar();
+                } else if (!esJefe) {
+                    enemigo.empujar(jugador, mapa);
                 }
             }
         }
