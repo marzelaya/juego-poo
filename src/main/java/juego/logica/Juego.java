@@ -6,8 +6,6 @@ import java.util.Random;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.TextAlignment;
 
 public class Juego {
 
@@ -17,6 +15,9 @@ public class Juego {
     public static final int JUGANDO = 1;
     public static final int VICTORIA = 2;
     public static final int GAME_OVER = 3;
+    public static final int INSTRUCCIONES = 4;
+    public static final int PEDIR_PARA_RECORD = 1;
+    public static final int PEDIR_PARA_CAMBIAR = 2;
     public static final int DISTANCIA_OBSTACULOS = 250;
 
     private GestorImagenes gestor;
@@ -36,12 +37,14 @@ public class Juego {
     private int estado;
     private GestorPuntuaciones gestorPuntuaciones;
     private Sonido sonido;
-    private boolean esperandoNombre;
+    private Pantallas pantallas;
+    private int motivoNombre;
     private boolean recordGuardado;
     private boolean enterAnterior;
-    private Rectangle botonJugar;
-    private Rectangle botonReiniciar;
-    private Rectangle botonMenu;
+    private boolean escapeAnterior;
+    private String nombreJugador;
+    private int paginaInstrucciones;
+    private int estadoAntesDeCambiar;
     private Random azar;
     private int siguienteObstaculo;
 
@@ -57,9 +60,8 @@ public class Juego {
         gestorPuntuaciones = new GestorPuntuaciones("puntuaciones.txt");
         sonido = new Sonido();
         azar = new Random();
-        botonJugar = new Rectangle(ANCHO / 2 - 80, 250, 160, 50);
-        botonReiniciar = new Rectangle(ANCHO / 2 - 170, 560, 160, 50);
-        botonMenu = new Rectangle(ANCHO / 2 + 10, 560, 160, 50);
+        pantallas = new Pantallas(this);
+        nombreJugador = gestorPuntuaciones.cargarUltimoJugador();
         reiniciarPartida();
         estado = INICIO;
     }
@@ -79,7 +81,7 @@ public class Juego {
         jugando = true;
         gameOver = false;
         victoria = false;
-        esperandoNombre = false;
+        motivoNombre = 0;
         recordGuardado = false;
         estado = JUGANDO;
     }
@@ -97,17 +99,35 @@ public class Juego {
         boolean enter = teclas[KeyCode.ENTER.ordinal()];
         boolean enterNuevo = enter && !enterAnterior;
         enterAnterior = enter;
+        boolean escape = teclas[KeyCode.ESCAPE.ordinal()];
+        boolean escapeNuevo = escape && !escapeAnterior;
+        escapeAnterior = escape;
 
+        if (necesitaNombre()) {
+            return;
+        }
         if (estado == INICIO) {
             if (enterNuevo) {
                 reiniciarPartida();
+            } else if (teclas[KeyCode.I.ordinal()]) {
+                abrirInstrucciones();
+            }
+        } else if (estado == INSTRUCCIONES) {
+            if (enterNuevo) {
+                if (paginaInstrucciones == 0) {
+                    paginaInstrucciones = 1;
+                } else {
+                    estado = INICIO;
+                }
+            } else if (escapeNuevo) {
+                estado = INICIO;
             }
         } else if (estado == JUGANDO) {
             actualizarPartida(teclas);
-        } else if (!esperandoNombre) {
-            if (enterNuevo || teclas[KeyCode.R.ordinal()]) {
+        } else {
+            if (enterNuevo) {
                 reiniciarPartida();
-            } else if (teclas[KeyCode.ESCAPE.ordinal()]) {
+            } else if (escapeNuevo) {
                 estado = INICIO;
             }
         }
@@ -116,20 +136,46 @@ public class Juego {
     public void clic(double mouseX, double mouseY) {
         int px = (int) mouseX;
         int py = (int) mouseY;
+        if (necesitaNombre()) {
+            return;
+        }
         if (estado == INICIO) {
-            if (botonJugar.contains(px, py)) {
+            if (pantallas.getBotonJugar().contains(px, py)) {
                 reiniciarPartida();
+            } else if (pantallas.getBotonInstrucciones().contains(px, py)) {
+                abrirInstrucciones();
+            } else if (pantallas.getBotonCambiarInicio().contains(px, py)) {
+                pedirCambioDeJugador();
+            }
+        } else if (estado == INSTRUCCIONES) {
+            if (pantallas.getBotonSiguiente().contains(px, py)) {
+                if (paginaInstrucciones == 0) {
+                    paginaInstrucciones = 1;
+                } else {
+                    paginaInstrucciones = 0;
+                }
+            } else if (pantallas.getBotonVolver().contains(px, py)) {
+                estado = INICIO;
             }
         } else if (estado == VICTORIA || estado == GAME_OVER) {
-            if (esperandoNombre) {
-                return;
-            }
-            if (botonReiniciar.contains(px, py)) {
+            if (pantallas.getBotonSeguir().contains(px, py)) {
                 reiniciarPartida();
-            } else if (botonMenu.contains(px, py)) {
+            } else if (pantallas.getBotonCambiar().contains(px, py)) {
+                pedirCambioDeJugador();
+            } else if (pantallas.getBotonMenu().contains(px, py)) {
                 estado = INICIO;
             }
         }
+    }
+
+    private void abrirInstrucciones() {
+        paginaInstrucciones = 0;
+        estado = INSTRUCCIONES;
+    }
+
+    private void pedirCambioDeJugador() {
+        estadoAntesDeCambiar = estado;
+        motivoNombre = PEDIR_PARA_CAMBIAR;
     }
 
     private void terminarPartida() {
@@ -145,20 +191,43 @@ public class Juego {
         jugador.setIzquierda(false);
         jugador.setDerecha(false);
         jugador.setDisparando(false);
-        esperandoNombre = gestorPuntuaciones.entraEnTop(getPuntos());
+        if (nombreJugador != null) {
+            recordGuardado = gestorPuntuaciones.agregar(nombreJugador, getPuntos());
+        } else if (gestorPuntuaciones.entraEnTop(getPuntos())) {
+            motivoNombre = PEDIR_PARA_RECORD;
+        }
     }
 
     public boolean necesitaNombre() {
-        return esperandoNombre;
+        return motivoNombre != 0;
     }
 
-    public void registrarRecord(String nombre) {
-        if (!esperandoNombre) {
+    public String getMensajeDialogo() {
+        if (motivoNombre == PEDIR_PARA_RECORD) {
+            return "¡Entraste al Top 10 con " + getPuntos() + " puntos!";
+        }
+        return "¿Quien va a jugar ahora?";
+    }
+
+    public void registrarNombre(String nombre) {
+        int motivo = motivoNombre;
+        motivoNombre = 0;
+        if (nombre == null || nombre.trim().length() == 0) {
             return;
         }
-        gestorPuntuaciones.agregar(nombre, getPuntos());
-        esperandoNombre = false;
-        recordGuardado = true;
+        nombreJugador = gestorPuntuaciones.limpiarNombre(nombre);
+        Puntuacion existente = gestorPuntuaciones.buscar(nombreJugador);
+        if (existente != null) {
+            nombreJugador = existente.getNombre();
+        }
+        gestorPuntuaciones.guardarUltimoJugador(nombreJugador);
+        if (motivo == PEDIR_PARA_RECORD) {
+            recordGuardado = gestorPuntuaciones.agregar(nombreJugador, getPuntos());
+        } else if (motivo == PEDIR_PARA_CAMBIAR) {
+            if (estadoAntesDeCambiar == VICTORIA || estadoAntesDeCambiar == GAME_OVER) {
+                reiniciarPartida();
+            }
+        }
     }
 
     private void actualizarPartida(boolean[] teclas) {
@@ -401,117 +470,18 @@ public class Juego {
 
     public void pintar(GraphicsContext g) {
         if (estado == INICIO) {
-            pintarInicio(g);
+            pantallas.pintarInicio(g);
+        } else if (estado == INSTRUCCIONES) {
+            pantallas.pintarInstrucciones(g, paginaInstrucciones);
         } else {
             pintarPartida(g);
-            pintarHud(g);
+            pantallas.pintarHud(g);
             if (estado == VICTORIA) {
-                pintarFinal(g, "¡Aprobaste POO!", "Venciste al Boss de POO", Color.GOLD);
+                pantallas.pintarFinal(g, "¡Aprobaste POO!", "Venciste al catedratico de POO", Color.GOLD);
             } else if (estado == GAME_OVER) {
-                pintarFinal(g, "GAME OVER", "Reprobaste " + getMateriaActual(), Color.RED);
+                pantallas.pintarFinal(g, "GAME OVER", "Reprobaste " + getMateriaActual(), Color.rgb(255, 80, 80));
             }
         }
-    }
-
-    private void pintarInicio(GraphicsContext g) {
-        g.setFill(Color.rgb(10, 20, 50));
-        g.fillRect(0, 0, ANCHO, ALTO);
-        g.setTextAlign(TextAlignment.CENTER);
-        g.setFill(Color.GOLD);
-        g.setFont(Font.font("Arial", 30));
-        g.fillText("Sobreviviendo a", ANCHO / 2, 110);
-        g.fillText("Sistemas UNAH", ANCHO / 2, 150);
-        g.setFill(Color.WHITE);
-        g.setFont(Font.font("Arial", 14));
-        g.fillText("Flechas o WASD para moverte, Espacio para disparar", ANCHO / 2, 200);
-        pintarBoton(g, botonJugar, "JUGAR");
-        g.setFont(Font.font("Arial", 12));
-        g.setFill(Color.LIGHTGRAY);
-        g.fillText("(o presiona Enter)", ANCHO / 2, 320);
-        pintarTop(g, 360);
-        g.setTextAlign(TextAlignment.LEFT);
-    }
-
-    private void pintarHud(GraphicsContext g) {
-        g.setFill(Color.rgb(0, 0, 0, 0.6));
-        g.fillRect(0, 0, ANCHO, 30);
-        g.setFont(Font.font("Arial", 16));
-        g.setTextAlign(TextAlignment.LEFT);
-        g.setFill(Color.WHITE);
-        g.fillText("Puntos: " + getPuntos(), 10, 21);
-        g.setTextAlign(TextAlignment.CENTER);
-        g.setFill(Color.LIGHTGREEN);
-        g.fillText(getMateriaActual(), ANCHO / 2, 21);
-        g.setTextAlign(TextAlignment.RIGHT);
-        g.setFill(Color.PINK);
-        g.fillText("Vidas: " + jugador.getVidas(), ANCHO - 10, 21);
-        g.setTextAlign(TextAlignment.LEFT);
-    }
-
-    private void pintarFinal(GraphicsContext g, String titulo, String subtitulo, Color color) {
-        g.setFill(Color.rgb(0, 0, 0, 0.85));
-        g.fillRect(0, 30, ANCHO, ALTO - 30);
-        g.setTextAlign(TextAlignment.CENTER);
-        g.setFill(color);
-        g.setFont(Font.font("Arial", 36));
-        g.fillText(titulo, ANCHO / 2, 100);
-        g.setFill(Color.WHITE);
-        g.setFont(Font.font("Arial", 16));
-        g.fillText(subtitulo, ANCHO / 2, 130);
-        g.fillText("Puntuacion final: " + getPuntos(), ANCHO / 2, 160);
-        if (recordGuardado) {
-            g.setFill(Color.GOLD);
-            g.fillText("¡Nuevo record guardado!", ANCHO / 2, 185);
-        }
-        pintarTop(g, 215);
-        if (!esperandoNombre) {
-            pintarBoton(g, botonReiniciar, "REINICIAR");
-            pintarBoton(g, botonMenu, "MENU");
-        }
-        g.setTextAlign(TextAlignment.LEFT);
-    }
-
-    private void pintarTop(GraphicsContext g, int inicioY) {
-        ArrayList<Puntuacion> lista = gestorPuntuaciones.getLista();
-        g.setTextAlign(TextAlignment.CENTER);
-        g.setFill(Color.GOLD);
-        g.setFont(Font.font("Arial", 20));
-        g.fillText("TOP 10", ANCHO / 2, inicioY);
-        g.setFont(Font.font("Monospaced", 15));
-        if (lista.size() == 0) {
-            g.setFill(Color.LIGHTGRAY);
-            g.fillText("Aun no hay puntuaciones", ANCHO / 2, inicioY + 30);
-            return;
-        }
-        for (int i = 0; i < lista.size(); i++) {
-            Puntuacion p = lista.get(i);
-            String posicion = (i + 1) + ".";
-            while (posicion.length() < 4) {
-                posicion = posicion + " ";
-            }
-            String nombre = p.getNombre();
-            while (nombre.length() < 16) {
-                nombre = nombre + " ";
-            }
-            String puntos = "" + p.getPuntos();
-            while (puntos.length() < 7) {
-                puntos = " " + puntos;
-            }
-            g.setFill(Color.WHITE);
-            g.fillText(posicion + nombre + puntos, ANCHO / 2, inicioY + 28 + i * 22);
-        }
-    }
-
-    private void pintarBoton(GraphicsContext g, Rectangle boton, String texto) {
-        g.setFill(Color.rgb(40, 90, 200));
-        g.fillRoundRect(boton.x, boton.y, boton.width, boton.height, 15, 15);
-        g.setStroke(Color.WHITE);
-        g.setLineWidth(2);
-        g.strokeRoundRect(boton.x, boton.y, boton.width, boton.height, 15, 15);
-        g.setFill(Color.WHITE);
-        g.setFont(Font.font("Arial", 20));
-        g.setTextAlign(TextAlignment.CENTER);
-        g.fillText(texto, boton.x + boton.width / 2, boton.y + boton.height / 2 + 7);
     }
 
     private void pintarPartida(GraphicsContext g) {
@@ -566,6 +536,14 @@ public class Juego {
 
     public GestorPuntuaciones getGestorPuntuaciones() {
         return gestorPuntuaciones;
+    }
+
+    public String getNombreJugador() {
+        return nombreJugador;
+    }
+
+    public boolean isRecordGuardado() {
+        return recordGuardado;
     }
 
     public boolean isGameOver() {

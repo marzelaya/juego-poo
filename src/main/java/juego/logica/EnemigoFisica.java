@@ -2,8 +2,6 @@ package juego.logica;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 
 public class EnemigoFisica extends Enemigo {
 
@@ -63,9 +61,6 @@ public class EnemigoFisica extends Enemigo {
             g.setLineWidth(2);
             g.strokeRect(x - 2, yPantalla - 2, ancho + 4, alto + 4);
         }
-        g.setFill(Color.WHITE);
-        g.setFont(Font.font("Arial", FontWeight.BOLD, 11));
-        g.fillText("FIS", x + 9, yPantalla + 22);
         g.setFill(Color.LIMEGREEN);
         for (int i = 0; i < vida; i++) {
             g.fillRect(x + i * 8, yPantalla - 6, 6, 4);

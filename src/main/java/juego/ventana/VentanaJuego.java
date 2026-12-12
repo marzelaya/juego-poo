@@ -81,14 +81,18 @@ public class VentanaJuego extends Application {
         Platform.runLater(new Runnable() {
             @Override
             public void run() {
-                TextInputDialog dialogo = new TextInputDialog("Jugador");
+                String sugerido = juego.getNombreJugador();
+                if (sugerido == null) {
+                    sugerido = "";
+                }
+                TextInputDialog dialogo = new TextInputDialog(sugerido);
                 dialogo.initOwner(ventanaPrincipal);
-                dialogo.setTitle("Nuevo record");
-                dialogo.setHeaderText("¡Entraste al Top 10 con " + juego.getPuntos() + " puntos!");
+                dialogo.setTitle("Jugador");
+                dialogo.setHeaderText(juego.getMensajeDialogo());
                 dialogo.setContentText("Escribe tu nombre:");
                 dialogo.showAndWait();
                 String nombre = dialogo.getResult();
-                juego.registrarRecord(nombre);
+                juego.registrarNombre(nombre);
                 for (int i = 0; i < teclas.length; i++) {
                     teclas[i] = false;
                 }

@@ -4,3 +4,4 @@ out/
 build/
 *.class
 puntuaciones.txt
+ultimo_jugador.txt

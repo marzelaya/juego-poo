@@ -10,6 +10,7 @@ import java.util.ArrayList;
 public class GestorPuntuaciones {
 
     private static final int MAXIMO = 10;
+    private static final String ARCHIVO_JUGADOR = "ultimo_jugador.txt";
     private String rutaArchivo;
     private ArrayList<Puntuacion> lista;
 
@@ -51,8 +52,22 @@ public class GestorPuntuaciones {
                 }
             }
         }
+        quitarRepetidos();
         ordenar();
         recortar();
+    }
+
+    private void quitarRepetidos() {
+        for (int i = 0; i < lista.size(); i++) {
+            for (int j = lista.size() - 1; j > i; j--) {
+                if (lista.get(i).getNombre().equalsIgnoreCase(lista.get(j).getNombre())) {
+                    if (lista.get(j).getPuntos() > lista.get(i).getPuntos()) {
+                        lista.get(i).setPuntos(lista.get(j).getPuntos());
+                    }
+                    lista.remove(j);
+                }
+            }
+        }
     }
 
     public void guardar() {
@@ -85,18 +100,53 @@ public class GestorPuntuaciones {
         return puntos > lista.get(lista.size() - 1).getPuntos();
     }
 
-    public void agregar(String nombre, int puntos) {
+    public boolean entraEnTop(String nombre, int puntos) {
+        Puntuacion existente = buscar(nombre);
+        if (existente != null) {
+            return puntos > existente.getPuntos();
+        }
+        return entraEnTop(puntos);
+    }
+
+    public Puntuacion buscar(String nombre) {
+        String limpio = limpiarNombre(nombre);
+        for (int i = 0; i < lista.size(); i++) {
+            if (lista.get(i).getNombre().equalsIgnoreCase(limpio)) {
+                return lista.get(i);
+            }
+        }
+        return null;
+    }
+
+    public String limpiarNombre(String nombre) {
         if (nombre == null || nombre.trim().length() == 0) {
-            nombre = "Anonimo";
+            return "Anonimo";
         }
-        nombre = nombre.trim().replace(";", " ");
-        if (nombre.length() > 15) {
-            nombre = nombre.substring(0, 15);
+        String limpio = nombre.trim().replace(";", " ");
+        if (limpio.length() > 15) {
+            limpio = limpio.substring(0, 15);
         }
-        lista.add(new Puntuacion(nombre, puntos));
+        return limpio;
+    }
+
+    public boolean agregar(String nombre, int puntos) {
+        String limpio = limpiarNombre(nombre);
+        Puntuacion existente = buscar(limpio);
+        if (existente != null) {
+            if (puntos <= existente.getPuntos()) {
+                return false;
+            }
+            existente.setPuntos(puntos);
+        } else {
+            if (!entraEnTop(puntos)) {
+                return false;
+            }
+            lista.add(new Puntuacion(limpio, puntos));
+        }
         ordenar();
         recortar();
         guardar();
+        return true;
     }
 
     private void ordenar() {
@@ -114,6 +164,49 @@ public class GestorPuntuaciones {
     private void recortar() {
         while (lista.size() > MAXIMO) {
             lista.remove(lista.size() - 1);
+        }
+    }
+
+    public String cargarUltimoJugador() {
+        File archivo = new File(ARCHIVO_JUGADOR);
+        if (!archivo.exists()) {
+            return null;
+        }
+        String nombre = null;
+        BufferedReader lector = null;
+        try {
+            lector = new BufferedReader(new FileReader(archivo));
+            String linea = lector.readLine();
+            if (linea != null && linea.trim().length() > 0) {
+                nombre = limpiarNombre(linea);
+            }
+        } catch (IOException e) {
+            System.out.println("No se pudo leer " + ARCHIVO_JUGADOR);
+        } finally {
+            if (lector != null) {
+                try {
+                    lector.close();
+                } catch (IOException e) {
+                }
+            }
+        }
+        return nombre;
+    }
+
+    public void guardarUltimoJugador(String nombre) {
+        FileWriter escritor = null;
+        try {
+            escritor = new FileWriter(ARCHIVO_JUGADOR);
+            escritor.write(nombre + "\n");
+        } catch (IOException e) {
+            System.out.println("No se pudo guardar " + ARCHIVO_JUGADOR);
+        } finally {
+            if (escritor != null) {
+                try {
+                    escritor.close();
+                } catch (IOException e) {
+                }
+            }
         }
     }
 

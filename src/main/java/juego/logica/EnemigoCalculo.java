@@ -2,8 +2,6 @@ package juego.logica;
 
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 
 public class EnemigoCalculo extends Enemigo {
 
@@ -41,9 +39,6 @@ public class EnemigoCalculo extends Enemigo {
     public void dibujar(GraphicsContext g, GestorImagenes gestor, int camaraY) {
         super.dibujar(g, gestor, camaraY);
         int yPantalla = y - camaraY;
-        g.setFill(Color.WHITE);
-        g.setFont(Font.font("Arial", FontWeight.BOLD, 11));
-        g.fillText("CAL", x + 5, yPantalla + 20);
         g.setFill(Color.LIMEGREEN);
         for (int i = 0; i < vida; i++) {
             g.fillRect(x + i * 8, yPantalla - 6, 6, 4);
