@@ -79,7 +79,7 @@ public class Juego {
         for (int i = 0; i < balas.size(); i++) {
             Bala bala = balas.get(i);
             bala.actualizar();
-            if (bala.getY() + bala.getAlto() < camaraY || mapa.hayMuro(bala.getBounds())) {
+            if (bala.getY() + bala.getAlto() < camaraY) {
                 bala.desactivar();
             }
         }
