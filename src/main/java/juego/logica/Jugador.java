@@ -155,7 +155,7 @@ public class Jugador extends ObjetoJuego {
     public Bala disparar() {
         if (disparando && esperaDisparo == 0) {
             esperaDisparo = 10;
-            return new Bala(getCentroX() - 4, y + 4);
+            return new Bala(getCentroX() - 4, y + alto - 14);
         }
         return null;
     }

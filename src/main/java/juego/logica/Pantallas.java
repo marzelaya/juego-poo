@@ -151,7 +151,7 @@ public class Pantallas {
         g.setFill(Color.LIGHTBLUE);
         g.setFont(Font.font("Arial", 13));
         g.fillText("Empiezas con 4 vidas. Tocar un libro o un cero quita 1.", 20, 520);
-        g.fillText("Tras un golpe parpadeas un momento y los libros rebotan.", 20, 538);
+        g.fillText("Tras un golpe parpadeas; si un libro se te pega, disparale.", 20, 538);
         g.setFill(Color.GOLD);
         g.fillText("Tecla G: modo dios para pruebas (no cuenta para el Top 10).", 20, 560);
     }

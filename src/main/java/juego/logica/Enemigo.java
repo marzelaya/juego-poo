@@ -7,7 +7,6 @@ public class Enemigo extends ObjetoJuego {
     protected int puntos;
     protected int objetivoX;
     protected int objetivoY;
-    protected int tiempoAturdido;
     protected int jugadorX;
     protected int jugadorY;
 
@@ -49,10 +48,6 @@ public class Enemigo extends ObjetoJuego {
     }
 
     public void actualizar(Jugador jugador, MapaTiles mapa, int[][] distancias) {
-        if (tiempoAturdido > 0) {
-            tiempoAturdido = tiempoAturdido - 1;
-            return;
-        }
         jugadorX = jugador.getCentroX();
         jugadorY = jugador.getCentroY();
         elegirObjetivo(mapa, distancias);
@@ -110,34 +105,6 @@ public class Enemigo extends ObjetoJuego {
         }
     }
 
-    public void empujar(Jugador jugador, MapaTiles mapa) {
-        int direccionX = 0;
-        int direccionY = 0;
-        if (getCentroX() < jugador.getCentroX()) {
-            direccionX = -1;
-        } else if (getCentroX() > jugador.getCentroX()) {
-            direccionX = 1;
-        }
-        if (getCentroY() < jugador.getCentroY()) {
-            direccionY = -1;
-        } else {
-            direccionY = 1;
-        }
-        for (int i = 0; i < 12; i++) {
-            int anteriorX = x;
-            x = x + direccionX * 4;
-            if (mapa.hayMuro(getBounds())) {
-                x = anteriorX;
-            }
-            int anteriorY = y;
-            y = y + direccionY * 4;
-            if (mapa.hayMuro(getBounds())) {
-                y = anteriorY;
-            }
-        }
-        tiempoAturdido = 30;
-    }
-
     public void separarDe(Enemigo otro, MapaTiles mapa) {
         int anteriorX = x;
         int anteriorY = y;
@@ -155,10 +122,6 @@ public class Enemigo extends ObjetoJuego {
             x = anteriorX;
             y = anteriorY;
         }
-    }
-
-    public boolean estaAturdido() {
-        return tiempoAturdido > 0;
     }
 
     public void recibirDanio(int danio) {

@@ -68,7 +68,7 @@ public class GestorOleadas {
             Oleada oleada = oleadas.get(i);
             if (oleada.debeAparecer(distanciaRecorrida)) {
                 if (oleada.getMateria().equals("Programacion Orientada a Objetos")) {
-                    oleada.aparecer(camaraY + 40, anchoMapa, enemigos);
+                    oleada.aparecer(camaraY + 56, anchoMapa, enemigos);
                     bossAparecido = true;
                 } else {
                     oleada.aparecer(camaraY - 40, anchoMapa, enemigos);

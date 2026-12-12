@@ -471,8 +471,6 @@ public class Juego {
                     sonido.reproducir("explosion");
                 } else if (golpeado && !esJefe) {
                     enemigo.desactivar();
-                } else if (!esJefe) {
-                    enemigo.empujar(jugador, mapa);
                 }
             }
         }
