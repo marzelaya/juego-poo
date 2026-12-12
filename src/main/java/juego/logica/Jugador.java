@@ -1,6 +1,7 @@
 package juego.logica;
 
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
 
 public class Jugador extends ObjetoJuego {
 
@@ -14,14 +15,20 @@ public class Jugador extends ObjetoJuego {
     private boolean disparando;
     private int esperaDisparo;
     private int tiempoInvulnerable;
+    private int tiempoEscudo;
+    private int tiempoTriple;
+    private boolean modoDios;
 
     public Jugador(int x, int y) {
         super(x, y, 32, 32, "jugador");
         velocidad = 4;
-        vidas = 3;
+        vidas = 5;
         puntos = 0;
         esperaDisparo = 0;
         tiempoInvulnerable = 0;
+        tiempoEscudo = 0;
+        tiempoTriple = 0;
+        modoDios = false;
     }
 
     @Override
@@ -32,14 +39,20 @@ public class Jugador extends ObjetoJuego {
         if (tiempoInvulnerable > 0) {
             tiempoInvulnerable = tiempoInvulnerable - 1;
         }
+        if (tiempoEscudo > 0) {
+            tiempoEscudo = tiempoEscudo - 1;
+        }
+        if (tiempoTriple > 0) {
+            tiempoTriple = tiempoTriple - 1;
+        }
     }
 
     public boolean recibirGolpe() {
-        if (tiempoInvulnerable > 0) {
+        if (tiempoInvulnerable > 0 || tiempoEscudo > 0 || modoDios) {
             return false;
         }
         vidas = vidas - 1;
-        tiempoInvulnerable = 90;
+        tiempoInvulnerable = 120;
         return true;
     }
 
@@ -53,6 +66,53 @@ public class Jugador extends ObjetoJuego {
             return;
         }
         super.dibujar(g, gestor, camaraY);
+        int yPantalla = y - camaraY;
+        if (tiempoEscudo > 0) {
+            if (tiempoEscudo > 60 || (tiempoEscudo / 6) % 2 == 0) {
+                g.setFill(Color.rgb(80, 160, 255, 0.25));
+                g.fillOval(x - 8, yPantalla - 8, ancho + 16, alto + 16);
+                g.setStroke(Color.rgb(120, 200, 255));
+                g.setLineWidth(2);
+                g.strokeOval(x - 8, yPantalla - 8, ancho + 16, alto + 16);
+            }
+        }
+        if (modoDios) {
+            g.setStroke(Color.GOLD);
+            g.setLineWidth(2);
+            g.strokeOval(x - 4, yPantalla - 4, ancho + 8, alto + 8);
+        }
+    }
+
+    public void activarEscudo(int tiempo) {
+        tiempoEscudo = tiempo;
+    }
+
+    public void activarTriple(int tiempo) {
+        tiempoTriple = tiempo;
+    }
+
+    public boolean tieneEscudo() {
+        return tiempoEscudo > 0;
+    }
+
+    public boolean tieneTriple() {
+        return tiempoTriple > 0;
+    }
+
+    public int getTiempoEscudo() {
+        return tiempoEscudo;
+    }
+
+    public int getTiempoTriple() {
+        return tiempoTriple;
+    }
+
+    public void setModoDios(boolean valor) {
+        modoDios = valor;
+    }
+
+    public boolean esModoDios() {
+        return modoDios;
     }
 
     public void mover(MapaTiles mapa, int limiteArriba, int limiteAbajo) {
@@ -98,7 +158,7 @@ public class Jugador extends ObjetoJuego {
 
     public Bala disparar() {
         if (disparando && esperaDisparo == 0) {
-            esperaDisparo = 12;
+            esperaDisparo = 8;
             return new Bala(getCentroX() - 4, y - 14);
         }
         return null;

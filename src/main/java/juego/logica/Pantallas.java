@@ -122,35 +122,38 @@ public class Pantallas {
         g.setTextAlign(TextAlignment.CENTER);
         g.setFill(Color.GOLD);
         g.setFont(Font.font("Arial", FontWeight.BOLD, 26));
-        g.fillText("Como jugar", centro, 42);
+        g.fillText("Como jugar", centro, 38);
         g.setFont(Font.font("Arial", 14));
         g.setFill(Color.WHITE);
-        g.fillText("Flechas o WASD: moverte en 8 direcciones", centro, 68);
-        g.fillText("Espacio: lanzar lapices hacia arriba", centro, 88);
+        g.fillText("Flechas o WASD: moverte en 8 direcciones", centro, 62);
+        g.fillText("Espacio: lanzar lapices hacia arriba", centro, 80);
         g.setTextAlign(TextAlignment.LEFT);
 
         g.setFill(Color.LIGHTGREEN);
-        g.setFont(Font.font("Arial", FontWeight.BOLD, 17));
-        g.fillText("LO BUENO (tocalo)", 20, 122);
-        pintarFila(g, "item_cafe", 134, "Cafe: recupera 1 vida");
-        pintarFila(g, "item_puntos", 170, "Guia de estudio A+: +50 puntos extra");
-        pintarFila(g, "tile2", 206, "Jardin: puedes caminar encima");
+        g.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        g.fillText("LO BUENO (tocalo)", 20, 110);
+        pintarFila(g, "item_cafe", 118, "Cafe: recupera 1 vida");
+        pintarFila(g, "item_escudo", 150, "Tutoria: escudo por 5 segundos");
+        pintarFila(g, "item_triple", 182, "Calculadora: 3 lapices a la vez por 10 s");
+        pintarFila(g, "item_puntos", 214, "Guia de estudio A+: +50 puntos extra");
 
         g.setFill(Color.rgb(255, 110, 110));
-        g.setFont(Font.font("Arial", FontWeight.BOLD, 17));
-        g.fillText("LO MALO (no lo toques)", 20, 258);
-        pintarFila(g, "enemigo1", 270, "Matematicas: 1 lapiz, 100 puntos");
+        g.setFont(Font.font("Arial", FontWeight.BOLD, 16));
+        g.fillText("LO MALO (no lo toques)", 20, 266);
+        pintarFila(g, "enemigo1", 274, "Matematicas: 1 lapiz, 100 puntos");
         pintarFila(g, "enemigo2", 306, "Calculo: 2 lapices, zigzag, 200 puntos");
-        pintarFila(g, "enemigo3", 342, "Fisica: 3 lapices, te embiste, 300 puntos");
-        pintarFila(g, "proyectil", 378, "Ceros: proyectiles que te quitan 1 vida");
-        pintarFila(g, "obstaculo", 414, "Computadora: tocarla es GAME OVER (rompela)");
-        pintarFila(g, "tile1", 450, "Pared de ladrillo: no se puede atravesar");
-        pintarFila(g, "boss_poo", 486, "Catedratico de POO: 40 lapices, 2000 puntos");
+        pintarFila(g, "enemigo3", 338, "Fisica: 3 lapices, te embiste, 300 puntos");
+        pintarFila(g, "proyectil", 370, "Ceros: proyectiles que te quitan 1 vida");
+        pintarFila(g, "obstaculo", 402, "Computadora: tocarla es GAME OVER (rompela)");
+        pintarFila(g, "tile1", 434, "Pared: nadie la atraviesa, ni los ceros");
+        pintarFila(g, "boss_poo", 466, "Catedratico de POO: 25 lapices, 2000 puntos");
 
         g.setFill(Color.LIGHTBLUE);
         g.setFont(Font.font("Arial", 13));
-        g.fillText("Tocar un libro o un cero quita 1 vida. Empiezas con 3 vidas.", 20, 540);
-        g.fillText("Tras un golpe parpadeas un momento y no recibes dano.", 20, 558);
+        g.fillText("Empiezas con 5 vidas. Tocar un libro o un cero quita 1.", 20, 520);
+        g.fillText("Tras un golpe parpadeas 2 segundos y no recibes dano.", 20, 538);
+        g.setFill(Color.GOLD);
+        g.fillText("Tecla G: modo dios para pruebas (no cuenta para el Top 10).", 20, 560);
     }
 
     private void pintarFila(GraphicsContext g, String imagen, int y, String texto) {
@@ -199,6 +202,23 @@ public class Pantallas {
         g.setFont(Font.font("Arial", FontWeight.BOLD, 13));
         g.setFill(Color.LIGHTGREEN);
         g.fillText(juego.getMateriaActual(), Juego.ANCHO / 2, 22);
+        int iconoX = 8;
+        if (juego.isModoDios()) {
+            g.setTextAlign(TextAlignment.LEFT);
+            g.setFill(Color.GOLD);
+            g.setFont(Font.font("Arial", FontWeight.BOLD, 13));
+            g.fillText("MODO DIOS", iconoX, 54);
+            iconoX = iconoX + 84;
+        }
+        Jugador jugador = juego.getJugador();
+        if (jugador.tieneEscudo()) {
+            pintarPoder(g, "item_escudo", iconoX, jugador.getTiempoEscudo());
+            iconoX = iconoX + 60;
+        }
+        if (jugador.tieneTriple()) {
+            pintarPoder(g, "item_triple", iconoX, jugador.getTiempoTriple());
+        }
+        g.setTextAlign(TextAlignment.CENTER);
         int vidas = juego.getJugador().getVidas();
         if (vidas <= 5) {
             for (int i = 0; i < vidas; i++) {
@@ -212,6 +232,16 @@ public class Pantallas {
             g.fillText("x" + vidas, Juego.ANCHO - 30, 24);
         }
         g.setTextAlign(TextAlignment.LEFT);
+    }
+
+    private void pintarPoder(GraphicsContext g, String imagen, int x, int tiempo) {
+        g.setFill(Color.rgb(10, 15, 35, 0.7));
+        g.fillRoundRect(x, 38, 54, 24, 8, 8);
+        dibujarImagen(g, imagen, x + 3, 40, 20, 20);
+        g.setTextAlign(TextAlignment.LEFT);
+        g.setFill(Color.WHITE);
+        g.setFont(Font.font("Arial", FontWeight.BOLD, 13));
+        g.fillText((tiempo / 60 + 1) + "s", x + 27, 55);
     }
 
     public void pintarFinal(GraphicsContext g, String titulo, String subtitulo, Color color) {
@@ -229,7 +259,10 @@ public class Pantallas {
         g.fillText("Puntuacion final: " + juego.getPuntos(), centro, 148);
         g.setFont(Font.font("Arial", 15));
         String nombre = juego.getNombreJugador();
-        if (juego.necesitaNombre()) {
+        if (juego.isUsoModoDios()) {
+            g.setFill(Color.GOLD);
+            g.fillText("Usaste modo dios: este puntaje no cuenta", centro, 174);
+        } else if (juego.necesitaNombre()) {
             g.setFill(Color.GOLD);
             g.fillText("¡Nuevo record! Escribe tu nombre", centro, 174);
         } else if (juego.isRecordGuardado()) {

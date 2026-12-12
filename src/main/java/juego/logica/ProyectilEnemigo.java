@@ -6,7 +6,7 @@ public class ProyectilEnemigo extends ObjetoJuego {
     private int velocidadY;
 
     public ProyectilEnemigo(int x, int y, int destinoX, int destinoY, int rapidez) {
-        super(x, y, 10, 10, "proyectil");
+        super(x, y, 22, 22, "proyectil");
         int distanciaX = destinoX - x;
         int distanciaY = destinoY - y;
         double distancia = Math.sqrt(distanciaX * distanciaX + distanciaY * distanciaY);

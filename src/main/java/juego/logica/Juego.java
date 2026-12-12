@@ -42,6 +42,9 @@ public class Juego {
     private boolean recordGuardado;
     private boolean enterAnterior;
     private boolean escapeAnterior;
+    private boolean teclaDiosAnterior;
+    private boolean modoDios;
+    private boolean usoModoDios;
     private String nombreJugador;
     private int paginaInstrucciones;
     private int estadoAntesDeCambiar;
@@ -83,6 +86,8 @@ public class Juego {
         victoria = false;
         motivoNombre = 0;
         recordGuardado = false;
+        jugador.setModoDios(modoDios);
+        usoModoDios = modoDios;
         estado = JUGANDO;
     }
 
@@ -93,6 +98,27 @@ public class Juego {
         items.add(new Item(150, base - 300, "cafe"));
         items.add(new Item(330, base - 650, "puntos"));
         items.add(new Item(100, base - 1100, "puntos", 100));
+        colocarItemEnTile(36, 5, "triple");
+        colocarItemEnTile(32, 4, "cafe");
+        colocarItemEnTile(29, 8, "escudo");
+        colocarItemEnTile(24, 3, "cafe");
+        colocarItemEnTile(21, 6, "triple");
+        colocarItemEnTile(16, 8, "cafe");
+        colocarItemEnTile(13, 4, "escudo");
+        colocarItemEnTile(9, 5, "cafe");
+        colocarItemEnTile(7, 6, "triple");
+        colocarItemEnTile(3, 2, "cafe");
+        colocarItemEnTile(3, 7, "escudo");
+    }
+
+    private void colocarItemEnTile(int fila, int columna, String tipo) {
+        int tamano = mapa.getTamanoTile();
+        if (mapa.getTile(fila, columna) == MapaTiles.MURO) {
+            return;
+        }
+        int x = columna * tamano + (tamano - 24) / 2;
+        int y = fila * tamano + (tamano - 24) / 2;
+        items.add(new Item(x, y, tipo));
     }
 
     public void actualizar(boolean[] teclas) {
@@ -191,7 +217,9 @@ public class Juego {
         jugador.setIzquierda(false);
         jugador.setDerecha(false);
         jugador.setDisparando(false);
-        if (nombreJugador != null) {
+        if (usoModoDios) {
+            recordGuardado = false;
+        } else if (nombreJugador != null) {
             recordGuardado = gestorPuntuaciones.agregar(nombreJugador, getPuntos());
         } else if (gestorPuntuaciones.entraEnTop(getPuntos())) {
             motivoNombre = PEDIR_PARA_RECORD;
@@ -234,6 +262,15 @@ public class Juego {
         if (!jugando) {
             return;
         }
+        boolean teclaDios = teclas[KeyCode.G.ordinal()];
+        if (teclaDios && !teclaDiosAnterior) {
+            modoDios = !modoDios;
+            jugador.setModoDios(modoDios);
+            if (modoDios) {
+                usoModoDios = true;
+            }
+        }
+        teclaDiosAnterior = teclaDios;
         leerTeclas(teclas);
         jugador.actualizar();
         jugador.mover(mapa, camaraY, camaraY + ALTO);
@@ -243,6 +280,10 @@ public class Juego {
         Bala nueva = jugador.disparar();
         if (nueva != null) {
             balas.add(nueva);
+            if (jugador.tieneTriple()) {
+                balas.add(new Bala(nueva.getX() - 14, nueva.getY() + 8));
+                balas.add(new Bala(nueva.getX() + 14, nueva.getY() + 8));
+            }
             sonido.reproducir("disparo");
         }
 
@@ -259,7 +300,7 @@ public class Juego {
         int cantidadEnemigos = enemigos.size();
         for (int i = 0; i < cantidadEnemigos; i++) {
             Enemigo enemigo = enemigos.get(i);
-            enemigo.actualizar(jugador);
+            enemigo.actualizar(jugador, mapa);
             ProyectilEnemigo proyectil = enemigo.disparar();
             if (proyectil != null) {
                 proyectiles.add(proyectil);
@@ -274,7 +315,8 @@ public class Juego {
             ProyectilEnemigo proyectil = proyectiles.get(i);
             proyectil.actualizar();
             if (proyectil.getY() > camaraY + ALTO || proyectil.getY() + proyectil.getAlto() < camaraY
-                    || proyectil.getX() < -proyectil.getAncho() || proyectil.getX() > ANCHO) {
+                    || proyectil.getX() < -proyectil.getAncho() || proyectil.getX() > ANCHO
+                    || mapa.hayMuro(proyectil.getBounds())) {
                 proyectil.desactivar();
             }
         }
@@ -396,7 +438,11 @@ public class Juego {
         for (int i = 0; i < enemigos.size(); i++) {
             Enemigo enemigo = enemigos.get(i);
             if (enemigo.estaActivo() && jugador.colisionaCon(enemigo)) {
-                if (jugador.recibirGolpe() && !(enemigo instanceof BossPOO)) {
+                if (jugador.tieneEscudo() && !(enemigo instanceof BossPOO)) {
+                    enemigo.desactivar();
+                    jugador.sumarPuntos(enemigo.getPuntos());
+                    sonido.reproducir("explosion");
+                } else if (jugador.recibirGolpe() && !(enemigo instanceof BossPOO)) {
                     enemigo.desactivar();
                 }
             }
@@ -423,7 +469,7 @@ public class Juego {
 
         for (int i = 0; i < obstaculos.size(); i++) {
             Obstaculo obstaculo = obstaculos.get(i);
-            if (obstaculo.estaActivo() && jugador.colisionaCon(obstaculo)) {
+            if (obstaculo.estaActivo() && jugador.colisionaCon(obstaculo) && !modoDios) {
                 gameOver = true;
             }
         }
@@ -540,6 +586,14 @@ public class Juego {
 
     public String getNombreJugador() {
         return nombreJugador;
+    }
+
+    public boolean isModoDios() {
+        return modoDios;
+    }
+
+    public boolean isUsoModoDios() {
+        return usoModoDios;
     }
 
     public boolean isRecordGuardado() {

@@ -14,12 +14,12 @@ public class BossPOO extends Enemigo {
     private int esperaInvocacion;
 
     public BossPOO(int x, int y, int limiteDerecho) {
-        super(x, y, 96, 96, "boss_poo", 40, 2, 2000);
+        super(x, y, 96, 96, "boss_poo", 25, 2, 2000);
         this.vidaMaxima = vida;
         this.limiteDerecho = limiteDerecho;
         direccion = 1;
-        esperaDisparo = 60;
-        esperaInvocacion = 200;
+        esperaDisparo = 90;
+        esperaInvocacion = 300;
     }
 
     @Override
@@ -48,11 +48,11 @@ public class BossPOO extends Enemigo {
     public ProyectilEnemigo disparar() {
         if (esperaDisparo == 0) {
             if (vida <= vidaMaxima / 2) {
-                esperaDisparo = 40;
-            } else {
                 esperaDisparo = 60;
+            } else {
+                esperaDisparo = 90;
             }
-            return new ProyectilEnemigo(getCentroX() - 5, y + alto, objetivoX, objetivoY, 5);
+            return new ProyectilEnemigo(getCentroX() - 11, y + alto, objetivoX, objetivoY, 4);
         }
         return null;
     }
@@ -60,10 +60,15 @@ public class BossPOO extends Enemigo {
     @Override
     public Enemigo invocar() {
         if (esperaInvocacion == 0) {
-            esperaInvocacion = 240;
+            esperaInvocacion = 300;
             return new EnemigoMatematica(getCentroX() - 16, y + alto + 4);
         }
         return null;
+    }
+
+    @Override
+    public void actualizar(Jugador jugador, MapaTiles mapa) {
+        actualizar(jugador);
     }
 
     @Override

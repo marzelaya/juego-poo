@@ -19,7 +19,7 @@ Ejecutar desde la raíz del proyecto para que se encuentre la carpeta `recursos/
 
 ## Controles
 
-Flechas o WASD para moverse en 8 direcciones, barra espaciadora para disparar. En los menús: clic en los botones, Enter para jugar o reiniciar, Escape para volver al inicio.
+Flechas o WASD para moverse en 8 direcciones, barra espaciadora para disparar. Tecla G: activa o desactiva el modo dios para pruebas (no se pierden vidas ni se pierde con las computadoras; esa partida no cuenta para el Top 10). En los menús: clic en los botones, Enter para jugar o reiniciar, Escape para volver al inicio.
 
 ## Enemigos y oleadas
 
@@ -28,9 +28,18 @@ Las oleadas aparecen según `distanciaRecorrida`, siempre en el mismo orden: Mat
 - Matemáticas: 1 disparo, persigue al jugador.
 - Cálculo: 2 disparos, más rápido y en zigzag.
 - Física: 3 disparos, dispara proyectiles y embiste cuando está cerca.
-- Jefe POO: 40 de vida, se mueve horizontalmente arriba, dispara e invoca enemigos de Matemáticas.
+- Jefe POO: 25 de vida, se mueve horizontalmente arriba, dispara e invoca enemigos de Matemáticas.
 
-Cada 250 píxeles de distancia recorrida aparece un obstáculo nuevo en una posición aleatoria arriba de la pantalla, sin caer sobre muros ni tapar todo el paso. Se guarda en el `ArrayList` de obstáculos y se elimina cuando sale por abajo de la pantalla. Chocar con un obstáculo es Game Over. Tocar un enemigo o un proyectil quita una vida.
+Cada 250 píxeles de distancia recorrida aparece un obstáculo nuevo en una posición aleatoria arriba de la pantalla, sin caer sobre muros ni tapar todo el paso. Se guarda en el `ArrayList` de obstáculos y se elimina cuando sale por abajo de la pantalla. Chocar con un obstáculo es Game Over. Tocar un enemigo o un proyectil (los ceros) quita una vida. El jugador empieza con 5 vidas. Los enemigos y los ceros no atraviesan las paredes; si un enemigo queda trabado, rodea la pared.
+
+## Ítems y habilidades
+
+Están colocados en posiciones fijas del mapa:
+
+- Café: recupera 1 vida.
+- Tutoría (escudo azul): 5 segundos sin recibir daño; los libros que toques se destruyen.
+- Calculadora: dispara 3 lápices hacia arriba durante 10 segundos.
+- Guía A+: puntos extra.
 
 ## Puntuaciones y jugador
 
