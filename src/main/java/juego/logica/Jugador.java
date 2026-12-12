@@ -1,5 +1,7 @@
 package juego.logica;
 
+import javafx.scene.canvas.GraphicsContext;
+
 public class Jugador extends ObjetoJuego {
 
     private int velocidad;
@@ -11,6 +13,7 @@ public class Jugador extends ObjetoJuego {
     private boolean derecha;
     private boolean disparando;
     private int esperaDisparo;
+    private int tiempoInvulnerable;
 
     public Jugador(int x, int y) {
         super(x, y, 32, 32, "jugador");
@@ -18,6 +21,7 @@ public class Jugador extends ObjetoJuego {
         vidas = 3;
         puntos = 0;
         esperaDisparo = 0;
+        tiempoInvulnerable = 0;
     }
 
     @Override
@@ -25,6 +29,30 @@ public class Jugador extends ObjetoJuego {
         if (esperaDisparo > 0) {
             esperaDisparo = esperaDisparo - 1;
         }
+        if (tiempoInvulnerable > 0) {
+            tiempoInvulnerable = tiempoInvulnerable - 1;
+        }
+    }
+
+    public boolean recibirGolpe() {
+        if (tiempoInvulnerable > 0) {
+            return false;
+        }
+        vidas = vidas - 1;
+        tiempoInvulnerable = 90;
+        return true;
+    }
+
+    public boolean esInvulnerable() {
+        return tiempoInvulnerable > 0;
+    }
+
+    @Override
+    public void dibujar(GraphicsContext g, GestorImagenes gestor, int camaraY) {
+        if (tiempoInvulnerable > 0 && (tiempoInvulnerable / 6) % 2 == 0) {
+            return;
+        }
+        super.dibujar(g, gestor, camaraY);
     }
 
     public void mover(MapaTiles mapa, int limiteArriba, int limiteAbajo) {

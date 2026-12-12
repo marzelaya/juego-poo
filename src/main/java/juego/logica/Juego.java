@@ -17,9 +17,13 @@ public class Juego {
     private ArrayList<Enemigo> enemigos;
     private ArrayList<Obstaculo> obstaculos;
     private ArrayList<Item> items;
+    private ArrayList<ProyectilEnemigo> proyectiles;
+    private GestorOleadas gestorOleadas;
     private int camaraY;
     private int distanciaRecorrida;
     private boolean jugando;
+    private boolean gameOver;
+    private boolean victoria;
 
     public Juego() {
         gestor = new GestorImagenes();
@@ -29,6 +33,7 @@ public class Juego {
         enemigos = new ArrayList<Enemigo>();
         obstaculos = new ArrayList<Obstaculo>();
         items = new ArrayList<Item>();
+        proyectiles = new ArrayList<ProyectilEnemigo>();
         reiniciarPartida();
     }
 
@@ -37,11 +42,15 @@ public class Juego {
         enemigos.clear();
         obstaculos.clear();
         items.clear();
+        proyectiles.clear();
         camaraY = mapa.getAltoPixeles() - ALTO;
         distanciaRecorrida = 0;
         jugador = new Jugador(ANCHO / 2 - 16, mapa.getAltoPixeles() - 80);
         colocarObjetosIniciales();
+        gestorOleadas = new GestorOleadas(mapa.getAltoPixeles() - ALTO - 30);
         jugando = true;
+        gameOver = false;
+        victoria = false;
     }
 
     private void colocarObjetosIniciales() {
@@ -75,14 +84,38 @@ public class Juego {
             }
         }
 
-        for (int i = 0; i < enemigos.size(); i++) {
-            enemigos.get(i).actualizar(jugador);
+        gestorOleadas.revisar(distanciaRecorrida, camaraY, mapa.getAnchoPixeles(), enemigos);
+
+        int cantidadEnemigos = enemigos.size();
+        for (int i = 0; i < cantidadEnemigos; i++) {
+            Enemigo enemigo = enemigos.get(i);
+            enemigo.actualizar(jugador);
+            ProyectilEnemigo proyectil = enemigo.disparar();
+            if (proyectil != null) {
+                proyectiles.add(proyectil);
+            }
+            Enemigo invocado = enemigo.invocar();
+            if (invocado != null) {
+                enemigos.add(invocado);
+            }
+        }
+
+        for (int i = 0; i < proyectiles.size(); i++) {
+            ProyectilEnemigo proyectil = proyectiles.get(i);
+            proyectil.actualizar();
+            if (proyectil.getY() > camaraY + ALTO || proyectil.getY() + proyectil.getAlto() < camaraY
+                    || proyectil.getX() < -proyectil.getAncho() || proyectil.getX() > ANCHO) {
+                proyectil.desactivar();
+            }
         }
 
         revisarColisiones();
         limpiarInactivos();
 
         if (jugador.getVidas() <= 0) {
+            gameOver = true;
+        }
+        if (gameOver || victoria) {
             jugando = false;
         }
     }
@@ -112,6 +145,40 @@ public class Juego {
     private void revisarColisiones() {
         for (int i = 0; i < balas.size(); i++) {
             Bala bala = balas.get(i);
+            for (int j = 0; j < enemigos.size(); j++) {
+                Enemigo enemigo = enemigos.get(j);
+                if (bala.estaActivo() && enemigo.estaActivo() && bala.colisionaCon(enemigo)) {
+                    bala.desactivar();
+                    enemigo.recibirDanio(1);
+                    if (!enemigo.estaActivo()) {
+                        jugador.sumarPuntos(enemigo.getPuntos());
+                        if (enemigo instanceof BossPOO) {
+                            victoria = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        for (int i = 0; i < enemigos.size(); i++) {
+            Enemigo enemigo = enemigos.get(i);
+            if (enemigo.estaActivo() && jugador.colisionaCon(enemigo)) {
+                if (jugador.recibirGolpe() && !(enemigo instanceof BossPOO)) {
+                    enemigo.desactivar();
+                }
+            }
+        }
+
+        for (int i = 0; i < proyectiles.size(); i++) {
+            ProyectilEnemigo proyectil = proyectiles.get(i);
+            if (proyectil.estaActivo() && jugador.colisionaCon(proyectil)) {
+                proyectil.desactivar();
+                jugador.recibirGolpe();
+            }
+        }
+
+        for (int i = 0; i < balas.size(); i++) {
+            Bala bala = balas.get(i);
             for (int j = 0; j < obstaculos.size(); j++) {
                 Obstaculo obstaculo = obstaculos.get(j);
                 if (bala.estaActivo() && obstaculo.estaActivo() && bala.colisionaCon(obstaculo)) {
@@ -124,8 +191,7 @@ public class Juego {
         for (int i = 0; i < obstaculos.size(); i++) {
             Obstaculo obstaculo = obstaculos.get(i);
             if (obstaculo.estaActivo() && jugador.colisionaCon(obstaculo)) {
-                obstaculo.desactivar();
-                jugador.perderVida();
+                gameOver = true;
             }
         }
 
@@ -145,8 +211,14 @@ public class Juego {
             }
         }
         for (int i = enemigos.size() - 1; i >= 0; i--) {
-            if (!enemigos.get(i).estaActivo()) {
+            Enemigo enemigo = enemigos.get(i);
+            if (!enemigo.estaActivo() || enemigo.getY() > limiteAbajo + 200) {
                 enemigos.remove(i);
+            }
+        }
+        for (int i = proyectiles.size() - 1; i >= 0; i--) {
+            if (!proyectiles.get(i).estaActivo()) {
+                proyectiles.remove(i);
             }
         }
         for (int i = obstaculos.size() - 1; i >= 0; i--) {
@@ -179,6 +251,9 @@ public class Juego {
         for (int i = 0; i < balas.size(); i++) {
             balas.get(i).dibujar(g, gestor, camaraY);
         }
+        for (int i = 0; i < proyectiles.size(); i++) {
+            proyectiles.get(i).dibujar(g, gestor, camaraY);
+        }
         jugador.dibujar(g, gestor, camaraY);
     }
 
@@ -204,5 +279,29 @@ public class Juego {
 
     public boolean estaJugando() {
         return jugando;
+    }
+
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
+    public boolean isVictoria() {
+        return victoria;
+    }
+
+    public String getMateriaActual() {
+        return gestorOleadas.getMateriaActual();
+    }
+
+    public int getPuntos() {
+        return jugador.getPuntos();
+    }
+
+    public ArrayList<Enemigo> getEnemigos() {
+        return enemigos;
+    }
+
+    public ArrayList<ProyectilEnemigo> getProyectiles() {
+        return proyectiles;
     }
 }

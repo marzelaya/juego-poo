@@ -48,6 +48,14 @@ public class Enemigo extends ObjetoJuego {
         }
     }
 
+    public ProyectilEnemigo disparar() {
+        return null;
+    }
+
+    public Enemigo invocar() {
+        return null;
+    }
+
     public int getVida() {
         return vida;
     }
