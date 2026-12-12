@@ -30,7 +30,7 @@ Las oleadas aparecen según `distanciaRecorrida`, siempre en el mismo orden: Mat
 - Física: 3 disparos, dispara proyectiles y embiste cuando está cerca.
 - Jefe POO: 40 de vida, se mueve horizontalmente arriba, dispara e invoca enemigos de Matemáticas.
 
-Chocar con un obstáculo es Game Over. Tocar un enemigo o un proyectil quita una vida.
+Cada 250 píxeles de distancia recorrida aparece un obstáculo nuevo en una posición aleatoria arriba de la pantalla, sin caer sobre muros ni tapar todo el paso. Se guarda en el `ArrayList` de obstáculos y se elimina cuando sale por abajo de la pantalla. Chocar con un obstáculo es Game Over. Tocar un enemigo o un proyectil quita una vida.
 
 ## Puntuaciones
 

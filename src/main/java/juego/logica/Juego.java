@@ -2,6 +2,7 @@ package juego.logica;
 
 import java.awt.Rectangle;
 import java.util.ArrayList;
+import java.util.Random;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
@@ -16,6 +17,7 @@ public class Juego {
     public static final int JUGANDO = 1;
     public static final int VICTORIA = 2;
     public static final int GAME_OVER = 3;
+    public static final int DISTANCIA_OBSTACULOS = 250;
 
     private GestorImagenes gestor;
     private MapaTiles mapa;
@@ -40,6 +42,8 @@ public class Juego {
     private Rectangle botonJugar;
     private Rectangle botonReiniciar;
     private Rectangle botonMenu;
+    private Random azar;
+    private int siguienteObstaculo;
 
     public Juego() {
         gestor = new GestorImagenes();
@@ -52,6 +56,7 @@ public class Juego {
         proyectiles = new ArrayList<ProyectilEnemigo>();
         gestorPuntuaciones = new GestorPuntuaciones("puntuaciones.txt");
         sonido = new Sonido();
+        azar = new Random();
         botonJugar = new Rectangle(ANCHO / 2 - 80, 250, 160, 50);
         botonReiniciar = new Rectangle(ANCHO / 2 - 170, 560, 160, 50);
         botonMenu = new Rectangle(ANCHO / 2 + 10, 560, 160, 50);
@@ -67,6 +72,7 @@ public class Juego {
         proyectiles.clear();
         camaraY = mapa.getAltoPixeles() - ALTO;
         distanciaRecorrida = 0;
+        siguienteObstaculo = DISTANCIA_OBSTACULOS;
         jugador = new Jugador(ANCHO / 2 - 16, mapa.getAltoPixeles() - 80);
         colocarObjetosIniciales();
         gestorOleadas = new GestorOleadas(mapa.getAltoPixeles() - ALTO - 30);
@@ -163,6 +169,7 @@ public class Juego {
         jugador.actualizar();
         jugador.mover(mapa, camaraY, camaraY + ALTO);
         actualizarCamara();
+        revisarNuevosObstaculos();
 
         Bala nueva = jugador.disparar();
         if (nueva != null) {
@@ -235,6 +242,67 @@ public class Juego {
                 camaraY = nuevaCamara;
             }
         }
+    }
+
+    private void revisarNuevosObstaculos() {
+        while (distanciaRecorrida >= siguienteObstaculo) {
+            generarObstaculo();
+            siguienteObstaculo = siguienteObstaculo + DISTANCIA_OBSTACULOS;
+        }
+    }
+
+    private void generarObstaculo() {
+        int y = camaraY - 60;
+        if (y < ALTO / 2) {
+            return;
+        }
+        int anchoMapa = mapa.getAnchoPixeles();
+        for (int intento = 0; intento < 15; intento++) {
+            int x = azar.nextInt(anchoMapa - 40);
+            Obstaculo nuevo = new Obstaculo(x, y);
+            if (posicionValida(nuevo)) {
+                obstaculos.add(nuevo);
+                return;
+            }
+        }
+    }
+
+    private boolean posicionValida(Obstaculo nuevo) {
+        Rectangle area = nuevo.getBounds();
+        if (mapa.hayMuro(area)) {
+            return false;
+        }
+        Rectangle margen = new Rectangle(area.x - 20, area.y - 20, area.width + 40, area.height + 40);
+        for (int i = 0; i < obstaculos.size(); i++) {
+            if (margen.intersects(obstaculos.get(i).getBounds())) {
+                return false;
+            }
+        }
+        return hayPasoLibre(nuevo);
+    }
+
+    private boolean hayPasoLibre(Obstaculo nuevo) {
+        int tamano = mapa.getTamanoTile();
+        Rectangle area = nuevo.getBounds();
+        int libresSeguidas = 0;
+        for (int columna = 0; columna < mapa.getColumnas(); columna++) {
+            Rectangle franja = new Rectangle(columna * tamano, area.y, tamano, area.height);
+            boolean libre = !mapa.hayMuro(franja) && !franja.intersects(area);
+            for (int i = 0; i < obstaculos.size() && libre; i++) {
+                if (franja.intersects(obstaculos.get(i).getBounds())) {
+                    libre = false;
+                }
+            }
+            if (libre) {
+                libresSeguidas = libresSeguidas + 1;
+                if (libresSeguidas * tamano >= jugador.getAncho() + 16) {
+                    return true;
+                }
+            } else {
+                libresSeguidas = 0;
+            }
+        }
+        return false;
     }
 
     private void revisarColisiones() {
