@@ -146,7 +146,7 @@ public class Pantallas {
         pintarFila(g, "proyectil", 370, "Ceros: proyectiles que te quitan 1 vida");
         pintarFila(g, "obstaculo", 402, "Computadora: tocarla es GAME OVER (rompela)");
         pintarFila(g, "tile1", 434, "Pared: nadie la atraviesa, ni los ceros");
-        pintarFila(g, "boss_poo", 466, "Catedratico de POO: 35 lapices, 2000 puntos");
+        pintarFila(g, "boss_poo", 466, "Catedratico de POO: 70 lapices, 2000 puntos");
 
         g.setFill(Color.LIGHTBLUE);
         g.setFont(Font.font("Arial", 13));

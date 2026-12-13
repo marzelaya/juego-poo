@@ -14,7 +14,7 @@ public class BossPOO extends Enemigo {
     private int esperaInvocacion;
 
     public BossPOO(int x, int y, int limiteDerecho) {
-        super(x, y, 96, 96, "boss_poo", 35, 2, 2000);
+        super(x, y, 96, 96, "boss_poo", 70, 2, 2000);
         this.vidaMaxima = vida;
         this.limiteDerecho = limiteDerecho;
         direccion = 1;
