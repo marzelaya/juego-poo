@@ -146,46 +146,6 @@ public class MapaTiles {
         return false;
     }
 
-    public int[][] calcularDistancias(int filaDestino, int columnaDestino) {
-        int filas = getFilas();
-        int columnas = getColumnas();
-        int[][] distancias = new int[filas][columnas];
-        for (int i = 0; i < filas; i++) {
-            for (int j = 0; j < columnas; j++) {
-                distancias[i][j] = -1;
-            }
-        }
-        if (getTile(filaDestino, columnaDestino) == MURO) {
-            return distancias;
-        }
-        int[] colaFilas = new int[filas * columnas];
-        int[] colaColumnas = new int[filas * columnas];
-        int inicio = 0;
-        int fin = 0;
-        colaFilas[fin] = filaDestino;
-        colaColumnas[fin] = columnaDestino;
-        fin = fin + 1;
-        distancias[filaDestino][columnaDestino] = 0;
-        int[] cambioFila = {-1, 1, 0, 0};
-        int[] cambioColumna = {0, 0, -1, 1};
-        while (inicio < fin) {
-            int fila = colaFilas[inicio];
-            int columna = colaColumnas[inicio];
-            inicio = inicio + 1;
-            for (int i = 0; i < 4; i++) {
-                int nuevaFila = fila + cambioFila[i];
-                int nuevaColumna = columna + cambioColumna[i];
-                if (getTile(nuevaFila, nuevaColumna) != MURO && distancias[nuevaFila][nuevaColumna] == -1) {
-                    distancias[nuevaFila][nuevaColumna] = distancias[fila][columna] + 1;
-                    colaFilas[fin] = nuevaFila;
-                    colaColumnas[fin] = nuevaColumna;
-                    fin = fin + 1;
-                }
-            }
-        }
-        return distancias;
-    }
-
     public int getFilas() {
         return mapa.length;
     }

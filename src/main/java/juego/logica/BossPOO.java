@@ -67,7 +67,7 @@ public class BossPOO extends Enemigo {
     }
 
     @Override
-    public void actualizar(Jugador jugador, MapaTiles mapa, int[][] distancias) {
+    public void actualizar(Jugador jugador, MapaTiles mapa) {
         actualizar(jugador);
     }
 

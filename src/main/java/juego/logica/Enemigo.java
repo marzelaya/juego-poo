@@ -8,6 +8,8 @@ public class Enemigo extends ObjetoJuego {
     protected int objetivoX;
     protected int objetivoY;
     protected int jugadorX;
+    protected int tiempoDesvio;
+    protected int direccionDesvio;
     protected int jugadorY;
 
     public Enemigo(int x, int y, int ancho, int alto, String imagenKey, int vida, int velocidad, int puntos) {
@@ -19,6 +21,8 @@ public class Enemigo extends ObjetoJuego {
         this.objetivoY = y;
         this.jugadorX = x;
         this.jugadorY = y;
+        this.tiempoDesvio = 0;
+        this.direccionDesvio = 1;
     }
 
     public Enemigo(int x, int y) {
@@ -47,13 +51,18 @@ public class Enemigo extends ObjetoJuego {
         actualizar();
     }
 
-    public void actualizar(Jugador jugador, MapaTiles mapa, int[][] distancias) {
+    public void actualizar(Jugador jugador, MapaTiles mapa) {
         jugadorX = jugador.getCentroX();
         jugadorY = jugador.getCentroY();
-        elegirObjetivo(mapa, distancias);
+        objetivoX = jugadorX;
+        objetivoY = jugadorY;
         int anteriorX = x;
         int anteriorY = y;
         boolean estabaEnMuro = mapa.hayMuro(getBounds());
+        if (tiempoDesvio > 0 && !estabaEnMuro) {
+            desviarse(mapa);
+            return;
+        }
         actualizar();
         if (estabaEnMuro || !mapa.hayMuro(getBounds())) {
             return;
@@ -69,39 +78,27 @@ public class Enemigo extends ObjetoJuego {
         if (y != anteriorY && !mapa.hayMuro(getBounds())) {
             return;
         }
-        x = anteriorX;
         y = anteriorY;
+        tiempoDesvio = 60;
+        direccionDesvio = direccionDesvio * -1;
     }
 
-    private void elegirObjetivo(MapaTiles mapa, int[][] distancias) {
-        objetivoX = jugadorX;
-        objetivoY = jugadorY;
-        int tamano = mapa.getTamanoTile();
-        if (getCentroY() < 0 || getCentroX() < 0) {
-            return;
+    private void desviarse(MapaTiles mapa) {
+        tiempoDesvio = tiempoDesvio - 1;
+        int anteriorX = x;
+        x = x + velocidad * direccionDesvio;
+        if (mapa.hayMuro(getBounds())) {
+            x = anteriorX;
+            direccionDesvio = direccionDesvio * -1;
         }
-        int fila = getCentroY() / tamano;
-        int columna = getCentroX() / tamano;
-        if (fila >= mapa.getFilas() || columna >= mapa.getColumnas()) {
-            return;
+        int anteriorY = y;
+        if (jugadorY < getCentroY()) {
+            y = y - velocidad;
+        } else if (jugadorY > getCentroY()) {
+            y = y + velocidad;
         }
-        if (mapa.hayMuro(getBounds()) || distancias[fila][columna] <= 1) {
-            return;
-        }
-        int[] cambioFila = {-1, 1, 0, 0};
-        int[] cambioColumna = {0, 0, -1, 1};
-        int mejor = distancias[fila][columna];
-        for (int i = 0; i < 4; i++) {
-            int otraFila = fila + cambioFila[i];
-            int otraColumna = columna + cambioColumna[i];
-            if (otraFila >= 0 && otraFila < mapa.getFilas() && otraColumna >= 0 && otraColumna < mapa.getColumnas()) {
-                int distancia = distancias[otraFila][otraColumna];
-                if (distancia >= 0 && distancia < mejor) {
-                    mejor = distancia;
-                    objetivoX = otraColumna * tamano + tamano / 2;
-                    objetivoY = otraFila * tamano + tamano / 2;
-                }
-            }
+        if (mapa.hayMuro(getBounds())) {
+            y = anteriorY;
         }
     }
 

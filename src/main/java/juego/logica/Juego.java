@@ -301,12 +301,10 @@ public class Juego {
 
         gestorOleadas.revisar(distanciaRecorrida, camaraY, mapa.getAnchoPixeles(), enemigos);
 
-        int tamano = mapa.getTamanoTile();
-        int[][] distancias = mapa.calcularDistancias(jugador.getCentroY() / tamano, jugador.getCentroX() / tamano);
         int cantidadEnemigos = enemigos.size();
         for (int i = 0; i < cantidadEnemigos; i++) {
             Enemigo enemigo = enemigos.get(i);
-            enemigo.actualizar(jugador, mapa, distancias);
+            enemigo.actualizar(jugador, mapa);
             ProyectilEnemigo proyectil = enemigo.disparar();
             if (proyectil != null) {
                 proyectiles.add(proyectil);
