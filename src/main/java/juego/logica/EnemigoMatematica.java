@@ -10,20 +10,6 @@ public class EnemigoMatematica extends Enemigo {
     }
 
     @Override
-    public void actualizar() {
-        if (objetivoX > getCentroX()) {
-            x = x + velocidad;
-        } else if (objetivoX < getCentroX()) {
-            x = x - velocidad;
-        }
-        if (objetivoY > getCentroY()) {
-            y = y + velocidad;
-        } else if (objetivoY < getCentroY()) {
-            y = y - velocidad;
-        }
-    }
-
-    @Override
     public void dibujar(GraphicsContext g, GestorImagenes gestor, int camaraY) {
         super.dibujar(g, gestor, camaraY);
         g.setFill(Color.LIMEGREEN);
