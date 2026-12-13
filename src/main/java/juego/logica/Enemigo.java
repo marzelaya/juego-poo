@@ -136,10 +136,6 @@ public class Enemigo extends ObjetoJuego {
         return null;
     }
 
-    public int getVida() {
-        return vida;
-    }
-
     public int getPuntos() {
         return puntos;
     }

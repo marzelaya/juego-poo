@@ -170,29 +170,29 @@ public class Juego {
             return;
         }
         if (estado == INICIO) {
-            if (pantallas.getBotonJugar().contains(px, py)) {
+            if (pantallas.botonJugar.contains(px, py)) {
                 reiniciarPartida();
-            } else if (pantallas.getBotonInstrucciones().contains(px, py)) {
+            } else if (pantallas.botonInstrucciones.contains(px, py)) {
                 abrirInstrucciones();
-            } else if (pantallas.getBotonCambiarInicio().contains(px, py)) {
+            } else if (pantallas.botonCambiarInicio.contains(px, py)) {
                 pedirCambioDeJugador();
             }
         } else if (estado == INSTRUCCIONES) {
-            if (pantallas.getBotonSiguiente().contains(px, py)) {
+            if (pantallas.botonSiguiente.contains(px, py)) {
                 if (paginaInstrucciones == 0) {
                     paginaInstrucciones = 1;
                 } else {
                     paginaInstrucciones = 0;
                 }
-            } else if (pantallas.getBotonVolver().contains(px, py)) {
+            } else if (pantallas.botonVolver.contains(px, py)) {
                 estado = INICIO;
             }
         } else if (estado == VICTORIA || estado == GAME_OVER) {
-            if (pantallas.getBotonSeguir().contains(px, py)) {
+            if (pantallas.botonSeguir.contains(px, py)) {
                 reiniciarPartida();
-            } else if (pantallas.getBotonCambiar().contains(px, py)) {
+            } else if (pantallas.botonCambiar.contains(px, py)) {
                 pedirCambioDeJugador();
-            } else if (pantallas.getBotonMenu().contains(px, py)) {
+            } else if (pantallas.botonMenu.contains(px, py)) {
                 estado = INICIO;
             }
         }
@@ -216,11 +216,11 @@ public class Juego {
             estado = GAME_OVER;
             sonido.reproducir("gameover");
         }
-        jugador.setArriba(false);
-        jugador.setAbajo(false);
-        jugador.setIzquierda(false);
-        jugador.setDerecha(false);
-        jugador.setDisparando(false);
+        jugador.arriba = false;
+        jugador.abajo = false;
+        jugador.izquierda = false;
+        jugador.derecha = false;
+        jugador.disparando = false;
         if (usoModoDios) {
             recordGuardado = false;
         } else if (nombreJugador != null) {
@@ -285,8 +285,8 @@ public class Juego {
         if (nueva != null) {
             balas.add(nueva);
             if (jugador.tieneTriple()) {
-                balas.add(new Bala(nueva.getX() - 14, nueva.getY() + 8));
-                balas.add(new Bala(nueva.getX() + 14, nueva.getY() + 8));
+                balas.add(new Bala(nueva.x - 14, nueva.y + 8));
+                balas.add(new Bala(nueva.x + 14, nueva.y + 8));
             }
             sonido.reproducir("disparo");
         }
@@ -294,7 +294,7 @@ public class Juego {
         for (int i = 0; i < balas.size(); i++) {
             Bala bala = balas.get(i);
             bala.actualizar();
-            if (bala.getY() + bala.getAlto() < camaraY || mapa.hayMuro(bala.getBounds())) {
+            if (bala.y + bala.alto < camaraY || mapa.hayMuro(bala.getBounds())) {
                 bala.desactivar();
             }
         }
@@ -319,8 +319,8 @@ public class Juego {
         for (int i = 0; i < proyectiles.size(); i++) {
             ProyectilEnemigo proyectil = proyectiles.get(i);
             proyectil.actualizar();
-            if (proyectil.getY() > camaraY + ALTO || proyectil.getY() + proyectil.getAlto() < camaraY
-                    || proyectil.getX() < -proyectil.getAncho() || proyectil.getX() > ANCHO
+            if (proyectil.y > camaraY + ALTO || proyectil.y + proyectil.alto < camaraY
+                    || proyectil.x < -proyectil.ancho || proyectil.x > ANCHO
                     || mapa.hayMuro(proyectil.getBounds())) {
                 proyectil.desactivar();
             }
@@ -339,17 +339,17 @@ public class Juego {
     }
 
     private void leerTeclas(boolean[] teclas) {
-        jugador.setArriba(teclas[KeyCode.UP.ordinal()] || teclas[KeyCode.W.ordinal()]);
-        jugador.setAbajo(teclas[KeyCode.DOWN.ordinal()] || teclas[KeyCode.S.ordinal()]);
-        jugador.setIzquierda(teclas[KeyCode.LEFT.ordinal()] || teclas[KeyCode.A.ordinal()]);
-        jugador.setDerecha(teclas[KeyCode.RIGHT.ordinal()] || teclas[KeyCode.D.ordinal()]);
-        jugador.setDisparando(teclas[KeyCode.SPACE.ordinal()]);
+        jugador.arriba = teclas[KeyCode.UP.ordinal()] || teclas[KeyCode.W.ordinal()];
+        jugador.abajo = teclas[KeyCode.DOWN.ordinal()] || teclas[KeyCode.S.ordinal()];
+        jugador.izquierda = teclas[KeyCode.LEFT.ordinal()] || teclas[KeyCode.A.ordinal()];
+        jugador.derecha = teclas[KeyCode.RIGHT.ordinal()] || teclas[KeyCode.D.ordinal()];
+        jugador.disparando = teclas[KeyCode.SPACE.ordinal()];
     }
 
     private void actualizarCamara() {
         int lineaAvance = camaraY + ALTO / 3;
-        if (jugador.getY() < lineaAvance) {
-            int nuevaCamara = jugador.getY() - ALTO / 3;
+        if (jugador.y < lineaAvance) {
+            int nuevaCamara = jugador.y - ALTO / 3;
             if (nuevaCamara < 0) {
                 nuevaCamara = 0;
             }
@@ -363,14 +363,13 @@ public class Juego {
     private void separarEnemigos() {
         for (int i = 0; i < enemigos.size(); i++) {
             Enemigo primero = enemigos.get(i);
-            if (primero instanceof BossPOO) {
-                continue;
-            }
-            for (int j = i + 1; j < enemigos.size(); j++) {
-                Enemigo segundo = enemigos.get(j);
-                if (!(segundo instanceof BossPOO) && primero.colisionaCon(segundo)) {
-                    primero.separarDe(segundo, mapa);
-                    segundo.separarDe(primero, mapa);
+            if (!(primero instanceof BossPOO)) {
+                for (int j = i + 1; j < enemigos.size(); j++) {
+                    Enemigo segundo = enemigos.get(j);
+                    if (!(segundo instanceof BossPOO) && primero.colisionaCon(segundo)) {
+                        primero.separarDe(segundo, mapa);
+                        segundo.separarDe(primero, mapa);
+                    }
                 }
             }
         }
@@ -427,7 +426,7 @@ public class Juego {
             }
             if (libre) {
                 libresSeguidas = libresSeguidas + 1;
-                if (libresSeguidas * tamano >= jugador.getAncho() + 16) {
+                if (libresSeguidas * tamano >= jugador.ancho + 16) {
                     return true;
                 }
             } else {
@@ -516,7 +515,7 @@ public class Juego {
         }
         for (int i = enemigos.size() - 1; i >= 0; i--) {
             Enemigo enemigo = enemigos.get(i);
-            if (!enemigo.estaActivo() || enemigo.getY() > limiteAbajo + 200) {
+            if (!enemigo.estaActivo() || enemigo.y > limiteAbajo + 200) {
                 enemigos.remove(i);
             }
         }
@@ -527,13 +526,13 @@ public class Juego {
         }
         for (int i = obstaculos.size() - 1; i >= 0; i--) {
             Obstaculo obstaculo = obstaculos.get(i);
-            if (!obstaculo.estaActivo() || obstaculo.getY() > limiteAbajo) {
+            if (!obstaculo.estaActivo() || obstaculo.y > limiteAbajo) {
                 obstaculos.remove(i);
             }
         }
         for (int i = items.size() - 1; i >= 0; i--) {
             Item item = items.get(i);
-            if (!item.estaActivo() || item.getY() > limiteAbajo) {
+            if (!item.estaActivo() || item.y > limiteAbajo) {
                 items.remove(i);
             }
         }
@@ -581,28 +580,8 @@ public class Juego {
         return jugador;
     }
 
-    public MapaTiles getMapa() {
-        return mapa;
-    }
-
     public GestorImagenes getGestor() {
         return gestor;
-    }
-
-    public int getCamaraY() {
-        return camaraY;
-    }
-
-    public int getDistanciaRecorrida() {
-        return distanciaRecorrida;
-    }
-
-    public boolean estaJugando() {
-        return jugando;
-    }
-
-    public int getEstado() {
-        return estado;
     }
 
     public GestorPuntuaciones getGestorPuntuaciones() {
@@ -625,27 +604,11 @@ public class Juego {
         return recordGuardado;
     }
 
-    public boolean isGameOver() {
-        return gameOver;
-    }
-
-    public boolean isVictoria() {
-        return victoria;
-    }
-
     public String getMateriaActual() {
         return gestorOleadas.getMateriaActual();
     }
 
     public int getPuntos() {
         return jugador.getPuntos();
-    }
-
-    public ArrayList<Enemigo> getEnemigos() {
-        return enemigos;
-    }
-
-    public ArrayList<ProyectilEnemigo> getProyectiles() {
-        return proyectiles;
     }
 }

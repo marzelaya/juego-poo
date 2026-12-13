@@ -42,8 +42,4 @@ public class Oleada {
     public String getMateria() {
         return materia;
     }
-
-    public int getDistancia() {
-        return distancia;
-    }
 }

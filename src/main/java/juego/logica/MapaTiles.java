@@ -127,10 +127,6 @@ public class MapaTiles {
         return mapa[fila][columna];
     }
 
-    public int getTileEnPixel(int px, int py) {
-        return getTile(py / tamanoTile, px / tamanoTile);
-    }
-
     public boolean hayMuro(Rectangle area) {
         int columnaInicio = area.x / tamanoTile;
         int columnaFin = (area.x + area.width - 1) / tamanoTile;

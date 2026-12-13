@@ -87,8 +87,4 @@ public class BossPOO extends Enemigo {
         g.setFont(Font.font("Arial", FontWeight.BOLD, 12));
         g.fillText("POO", x + 34, yPantalla - 18);
     }
-
-    public int getVidaMaxima() {
-        return vidaMaxima;
-    }
 }

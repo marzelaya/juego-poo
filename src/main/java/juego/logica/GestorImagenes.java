@@ -38,12 +38,4 @@ public class GestorImagenes {
     public Image getImagen(String clave) {
         return imagenes.get(clave);
     }
-
-    public boolean existe(String clave) {
-        return imagenes.containsKey(clave);
-    }
-
-    public int getCantidad() {
-        return imagenes.size();
-    }
 }

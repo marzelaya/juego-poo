@@ -8,11 +8,11 @@ public class Jugador extends ObjetoJuego {
     private int velocidad;
     private int vidas;
     private int puntos;
-    private boolean arriba;
-    private boolean abajo;
-    private boolean izquierda;
-    private boolean derecha;
-    private boolean disparando;
+    public boolean arriba;
+    public boolean abajo;
+    public boolean izquierda;
+    public boolean derecha;
+    public boolean disparando;
     private int esperaDisparo;
     private int tiempoInvulnerable;
     private boolean escudo;
@@ -58,10 +58,6 @@ public class Jugador extends ObjetoJuego {
         return true;
     }
 
-    public boolean esInvulnerable() {
-        return tiempoInvulnerable > 0;
-    }
-
     @Override
     public void dibujar(GraphicsContext g, GestorImagenes gestor, int camaraY) {
         if (tiempoInvulnerable > 0 && (tiempoInvulnerable / 6) % 2 == 0) {
@@ -105,10 +101,6 @@ public class Jugador extends ObjetoJuego {
 
     public void setModoDios(boolean valor) {
         modoDios = valor;
-    }
-
-    public boolean esModoDios() {
-        return modoDios;
     }
 
     public void mover(MapaTiles mapa, int limiteArriba, int limiteAbajo) {
@@ -160,32 +152,8 @@ public class Jugador extends ObjetoJuego {
         return null;
     }
 
-    public void setArriba(boolean valor) {
-        arriba = valor;
-    }
-
-    public void setAbajo(boolean valor) {
-        abajo = valor;
-    }
-
-    public void setIzquierda(boolean valor) {
-        izquierda = valor;
-    }
-
-    public void setDerecha(boolean valor) {
-        derecha = valor;
-    }
-
-    public void setDisparando(boolean valor) {
-        disparando = valor;
-    }
-
     public void sumarVidas(int cantidad) {
         vidas = vidas + cantidad;
-    }
-
-    public void perderVida() {
-        vidas = vidas - 1;
     }
 
     public void sumarPuntos(int cantidad) {

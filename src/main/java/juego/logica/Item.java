@@ -36,8 +36,4 @@ public class Item extends ObjetoJuego {
         }
         desactivar();
     }
-
-    public String getTipo() {
-        return tipo;
-    }
 }

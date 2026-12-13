@@ -6,12 +6,10 @@ public class GestorOleadas {
 
     private ArrayList<Oleada> oleadas;
     private String materiaActual;
-    private boolean bossAparecido;
 
     public GestorOleadas(int distanciaFinal) {
         oleadas = new ArrayList<Oleada>();
         materiaActual = "Matematicas y Geometria";
-        bossAparecido = false;
         crearOleadas(distanciaFinal);
     }
 
@@ -69,7 +67,6 @@ public class GestorOleadas {
             if (oleada.debeAparecer(distanciaRecorrida)) {
                 if (oleada.getMateria().equals("Programacion Orientada a Objetos")) {
                     oleada.aparecer(camaraY + 56, anchoMapa, enemigos);
-                    bossAparecido = true;
                 } else {
                     oleada.aparecer(camaraY - 40, anchoMapa, enemigos);
                 }
@@ -80,9 +77,5 @@ public class GestorOleadas {
 
     public String getMateriaActual() {
         return materiaActual;
-    }
-
-    public boolean isBossAparecido() {
-        return bossAparecido;
     }
 }

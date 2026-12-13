@@ -26,9 +26,8 @@ public class GestorPuntuaciones {
         if (!archivo.exists()) {
             return;
         }
-        BufferedReader lector = null;
         try {
-            lector = new BufferedReader(new FileReader(archivo));
+            BufferedReader lector = new BufferedReader(new FileReader(archivo));
             String linea = lector.readLine();
             while (linea != null) {
                 String[] partes = linea.split(";");
@@ -42,15 +41,9 @@ public class GestorPuntuaciones {
                 }
                 linea = lector.readLine();
             }
+            lector.close();
         } catch (IOException e) {
             System.out.println("No se pudo leer " + rutaArchivo);
-        } finally {
-            if (lector != null) {
-                try {
-                    lector.close();
-                } catch (IOException e) {
-                }
-            }
         }
         quitarRepetidos();
         ordenar();
@@ -71,22 +64,15 @@ public class GestorPuntuaciones {
     }
 
     public void guardar() {
-        FileWriter escritor = null;
         try {
-            escritor = new FileWriter(rutaArchivo);
+            FileWriter escritor = new FileWriter(rutaArchivo);
             for (int i = 0; i < lista.size(); i++) {
                 Puntuacion p = lista.get(i);
                 escritor.write(p.getNombre() + ";" + p.getPuntos() + "\n");
             }
+            escritor.close();
         } catch (IOException e) {
             System.out.println("No se pudo guardar " + rutaArchivo);
-        } finally {
-            if (escritor != null) {
-                try {
-                    escritor.close();
-                } catch (IOException e) {
-                }
-            }
         }
     }
 
@@ -98,14 +84,6 @@ public class GestorPuntuaciones {
             return true;
         }
         return puntos > lista.get(lista.size() - 1).getPuntos();
-    }
-
-    public boolean entraEnTop(String nombre, int puntos) {
-        Puntuacion existente = buscar(nombre);
-        if (existente != null) {
-            return puntos > existente.getPuntos();
-        }
-        return entraEnTop(puntos);
     }
 
     public Puntuacion buscar(String nombre) {
@@ -173,40 +151,26 @@ public class GestorPuntuaciones {
             return null;
         }
         String nombre = null;
-        BufferedReader lector = null;
         try {
-            lector = new BufferedReader(new FileReader(archivo));
+            BufferedReader lector = new BufferedReader(new FileReader(archivo));
             String linea = lector.readLine();
             if (linea != null && linea.trim().length() > 0) {
                 nombre = limpiarNombre(linea);
             }
+            lector.close();
         } catch (IOException e) {
             System.out.println("No se pudo leer " + ARCHIVO_JUGADOR);
-        } finally {
-            if (lector != null) {
-                try {
-                    lector.close();
-                } catch (IOException e) {
-                }
-            }
         }
         return nombre;
     }
 
     public void guardarUltimoJugador(String nombre) {
-        FileWriter escritor = null;
         try {
-            escritor = new FileWriter(ARCHIVO_JUGADOR);
+            FileWriter escritor = new FileWriter(ARCHIVO_JUGADOR);
             escritor.write(nombre + "\n");
+            escritor.close();
         } catch (IOException e) {
             System.out.println("No se pudo guardar " + ARCHIVO_JUGADOR);
-        } finally {
-            if (escritor != null) {
-                try {
-                    escritor.close();
-                } catch (IOException e) {
-                }
-            }
         }
     }
 

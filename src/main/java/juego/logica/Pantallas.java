@@ -12,14 +12,14 @@ import javafx.scene.text.TextAlignment;
 public class Pantallas {
 
     private Juego juego;
-    private Rectangle botonJugar;
-    private Rectangle botonInstrucciones;
-    private Rectangle botonCambiarInicio;
-    private Rectangle botonSiguiente;
-    private Rectangle botonVolver;
-    private Rectangle botonSeguir;
-    private Rectangle botonCambiar;
-    private Rectangle botonMenu;
+    public Rectangle botonJugar;
+    public Rectangle botonInstrucciones;
+    public Rectangle botonCambiarInicio;
+    public Rectangle botonSiguiente;
+    public Rectangle botonVolver;
+    public Rectangle botonSeguir;
+    public Rectangle botonCambiar;
+    public Rectangle botonMenu;
     private String[] historia;
 
     public Pantallas(Juego juego) {
@@ -368,37 +368,5 @@ public class Pantallas {
         if (imagen != null) {
             g.drawImage(imagen, x, y, ancho, alto);
         }
-    }
-
-    public Rectangle getBotonJugar() {
-        return botonJugar;
-    }
-
-    public Rectangle getBotonInstrucciones() {
-        return botonInstrucciones;
-    }
-
-    public Rectangle getBotonCambiarInicio() {
-        return botonCambiarInicio;
-    }
-
-    public Rectangle getBotonSiguiente() {
-        return botonSiguiente;
-    }
-
-    public Rectangle getBotonVolver() {
-        return botonVolver;
-    }
-
-    public Rectangle getBotonSeguir() {
-        return botonSeguir;
-    }
-
-    public Rectangle getBotonCambiar() {
-        return botonCambiar;
-    }
-
-    public Rectangle getBotonMenu() {
-        return botonMenu;
     }
 }

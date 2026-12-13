@@ -7,12 +7,12 @@ import javafx.scene.paint.Color;
 
 public abstract class ObjetoJuego {
 
-    protected int x;
-    protected int y;
-    protected int ancho;
-    protected int alto;
-    protected String imagenKey;
-    protected boolean activo;
+    public int x;
+    public int y;
+    public int ancho;
+    public int alto;
+    public String imagenKey;
+    public boolean activo;
 
     public ObjetoJuego(int x, int y, int ancho, int alto, String imagenKey) {
         this.x = x;
@@ -44,10 +44,6 @@ public abstract class ObjetoJuego {
         }
     }
 
-    public void dibujar(GraphicsContext g, GestorImagenes gestor) {
-        dibujar(g, gestor, 0);
-    }
-
     public boolean colisionaCon(ObjetoJuego otro) {
         return getBounds().intersects(otro.getBounds());
     }
@@ -58,22 +54,6 @@ public abstract class ObjetoJuego {
 
     public void desactivar() {
         activo = false;
-    }
-
-    public int getX() {
-        return x;
-    }
-
-    public int getY() {
-        return y;
-    }
-
-    public int getAncho() {
-        return ancho;
-    }
-
-    public int getAlto() {
-        return alto;
     }
 
     public int getCentroX() {
